@@ -181,7 +181,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
   <h2><span class="num">3</span><span data-t="h3">Zrób kopię zapasową na dysk</span></h2>
   <div class="sg">
     <div>
-      <div class="card dest"><button class="btn" id="bDest" data-t="bDest">Wybierz folder na kopię…</button><span><span data-t="destL">Kopia trafi do:</span> <span class="p" id="destTxt">—</span></span><p class="lead" style="margin:0;flex-basis:100%;font-size:14px" data-t="destHint">Chrome nie pozwala zapisywać bezpośrednio do folderów <b>Pobrane</b>, <b>Pulpit</b> ani folderu użytkownika – w oknie wyboru kliknij <b>Nowy folder</b> (np. „Kopie telefonów”), wejdź do niego i wybierz go. Może być też folder na innym dysku, np. <span class="mono">D:\Kopie</span>.</p></div>
+      <div class="card dest"><button class="btn" id="bDest" data-t="bDest">Wybierz folder na kopię…</button><span><span data-t="destL">Kopia trafi do:</span> <span class="p" id="destTxt">—</span></span><p class="lead" style="margin:0;flex-basis:100%;font-size:14px" id="destHint"></p><label class="opts" id="contBox" hidden style="margin:0;flex-basis:100%"><input type="checkbox" id="oCont" checked><span id="contTxt"></span></label></div>
 
       <div class="cat"><div class="ch"><input type="checkbox" id="cFiles" checked><label class="t" for="cFiles"><b data-t="cFilesT">Zdjęcia, filmy i pliki</b><p data-t="cFilesD">Aparat, zrzuty ekranu, pobrane, dokumenty, muzyka i nagrania.</p></label><span class="sz" id="szFiles">—</span></div>
         <div class="body"><div id="fRows"></div>
@@ -282,7 +282,6 @@ i2a:'After clicking, pick the phone from the list. The phone will ask “Allow U
 i2b:'If the page says the phone is busy, close other ADB programs (Android Studio, scrcpy, Debloat Pro Connector) or run <span class="mono">adb kill-server</span> in a command prompt.',
 i2c:'Once connected, the page checks what is on the phone: folders with photos and files, contacts, apps and WhatsApp. It only reads – nothing is changed.',
 h3:'Back up to disk',bDest:'Choose backup folder…',destL:'Backup goes to:',
-destHint:'Chrome does not allow saving directly to <b>Downloads</b>, <b>Desktop</b> or the user folder – in the picker click <b>New folder</b> (e.g. “Phone backups”), open it and choose it. A folder on another drive also works, e.g. <span class="mono">D:\\Backups</span>.',
 cFilesT:'Photos, videos and files',cFilesD:'Camera, screenshots, downloads, documents, music and recordings.',
 oThumbs:'skip thumbnails (.thumbnails)',oTrash:'skip files in the bin',
 cContT:'Contacts',cContD:'Stored on the phone and in accounts – to a <span class="mono">.vcf</span> file that any phone, Gmail or Outlook can open.',
@@ -319,7 +318,7 @@ function applyLang(){
   document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;const v=lang==='en'?EN[k]:PL[k];if(v!=null)e.innerHTML=v});
   document.querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=lang==='en'?ENP[e.dataset.tp]:PLP[e.dataset.tp]});
   document.querySelectorAll('.lang button[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
-  setConn();renderSpec();renderScan();renderRestore();
+  setConn();renderSpec();renderScan();renderRestore();renderDest();
 }
 document.querySelectorAll('.lang button[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('paker.backup.lang',lang)}catch(e){}applyLang()});
 
@@ -555,7 +554,7 @@ const fileOpts=()=>({skipDir:n=>$('oThumbs').checked&&n==='.thumbnails',skipFile
 
 /* ===== Stan ===== */
 let adb=null,busy=false,connState='off',dev={},scan=null,scanning=false,cancelReq=false;
-let bk={root:null,dir:null,name:''},rs={dir:null,meta:null,name:'',installed:new Set()};
+let bk={base:null,prev:null},rs={dir:null,meta:null,name:'',installed:new Set()};
 const aSel=new Set(),raSel=new Set();
 
 function chipText(){return {on:tr('Połączono','Connected')+(dev.model?': '+dev.model:''),busy:tr('Łączenie…','Connecting…'),lost:tr('Rozłączono','Disconnected'),off:tr('Niepołączony','Not connected'),work:tr('Pracuję…','Working…')}[connState]}
@@ -589,6 +588,7 @@ async function connect(){
   busy=false;setConn('on');renderSpec();$('connMsg').textContent=tr('Połączono. Sprawdzam zawartość telefonu…','Connected. Checking what is on the phone…');
   log(tr('Połączono: ','Connected: ')+dev.model+' ('+dev.serial+'), Android '+dev.android+(a.features.has('ls_v2')?'':' [sync v1]'));
   if(rs.dir)loadRestoreTargets();
+  findPrev().then(renderDest);
   scanAll();
 }
 /* Debloat Pro Connector (jeśli działa) potrafi zatrzymać swój adb.exe */
@@ -725,19 +725,49 @@ async function pullFile(L,devPath,rel,size,P){
 function concat(parts,n){if(parts.length===1)return parts[0];const o=new Uint8Array(n);let p=0;for(const x of parts){o.set(x,p);p+=x.length}return o}
 
 /* ===== Kopia zapasowa ===== */
+/* folder bazowy zapamiętany w IndexedDB – wybierany raz, potem kopia „jednym kliknięciem” */
+const KV={db:null,async open(){if(!this.db)this.db=await new Promise((res,rej)=>{const r=indexedDB.open('paker-phone-backup',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return this.db},
+  async get(k){try{const db=await this.open();return await new Promise(res=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}catch(e){return null}},
+  async set(k,v){try{const db=await this.open();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function newFolderName(){return safeName(((dev.brand&&!new RegExp('^'+dev.brand,'i').test(dev.model||'')?dev.brand+' ':'')+(dev.model||tr('Telefon','Phone'))+' '+today()).replace(/\s+/g,' ').trim())}
+async function granted(h){try{return (await h.queryPermission({mode:'readwrite'}))==='granted'}catch(e){return false}}
+/* poprzednia kopia tego samego telefonu w folderze bazowym (do dogrywania) */
+async function findPrev(){
+  bk.prev=null;if(!bk.base||!adb||!await granted(bk.base))return;
+  const list=[];
+  try{for await(const [n,h] of bk.base.entries())if(h.kind==='directory'){const m=await new LocalDir(h).readJson('backup.json');
+    if(m&&m.app==='phone-backup'&&m.device&&(dev.serial?m.device.serial===dev.serial:m.device.model===dev.model))list.push({n,h,m})}}catch(e){}
+  list.sort((a,b)=>String(b.m.updated||'').localeCompare(String(a.m.updated||'')));bk.prev=list[0]||null;
+}
+function renderDest(){
+  const nn=adb?newFolderName():tr('[model telefonu] ','[phone model] ')+today();
+  const useP=bk.prev&&$('oCont').checked;
+  $('destTxt').textContent=(bk.base?bk.base.name:tr('Pobrane\\Kopie telefonów','Downloads\\Phone backups'))+'\\'+(useP?bk.prev.n:nn);
+  $('bDest').textContent=bk.base?tr('Zmień folder…','Change folder…'):tr('Wybierz folder na kopię…','Choose backup folder…');
+  $('destHint').innerHTML=bk.base?tr('Folder zapamiętany – kolejne kopie trafią tu automatycznie. Chrome może raz zapytać o zgodę na edycję plików – wybierz <b>Zezwalaj przy każdej wizycie</b>.','Folder remembered – next backups go here automatically. Chrome may ask once for permission to edit files – choose <b>Allow on every visit</b>.')
+    :tr('Domyślnie: <b>Pobrane → Kopie telefonów</b>. Przy pierwszej kopii otworzy się okno w Pobranych – kliknij <b>Nowy folder</b>, nazwij go „Kopie telefonów”, wejdź do niego i kliknij <b>Wybierz folder</b>. Strona go zapamięta (Chrome nie pozwala zapisywać prosto do Pobranych). Może być też inny folder, np. na dysku D:.','Default: <b>Downloads → Phone backups</b>. On the first backup a window opens in Downloads – click <b>New folder</b>, name it “Phone backups”, open it and click <b>Select folder</b>. The page remembers it (Chrome does not allow saving straight into Downloads). Any other folder works too, e.g. on drive D:.');
+  $('contBox').hidden=!bk.prev;
+  if(bk.prev)$('contTxt').innerHTML=tr('Dograj do poprzedniej kopii tego telefonu ','Add to the previous backup of this phone ')+'(<b>'+esc(bk.prev.n)+'</b>, '+esc(new Date(bk.prev.m.updated).toLocaleString(lang==='en'?'en-GB':'pl-PL'))+')'+tr(' – kopiowane będą tylko nowe pliki. Odznacz, żeby zrobić nową kopię z dzisiejszą datą.',' – only new files are copied. Untick to make a new backup with today’s date.');
+}
+$('oCont').onchange=renderDest;
 async function pickDest(){
   if(!window.showDirectoryPicker)return false;
-  try{bk.root=await window.showDirectoryPicker({id:'phone-backup',mode:'readwrite',startIn:'downloads'})}catch(e){return false}
-  $('destTxt').textContent=bk.root.name+'\\'+backupFolderName();return true;
+  try{bk.base=await window.showDirectoryPicker({id:'phone-backup',mode:'readwrite',startIn:bk.base||'downloads'})}catch(e){return false}
+  await KV.set('base',bk.base);await findPrev();renderDest();return true;
 }
 $('bDest').onclick=pickDest;
-function backupFolderName(){return safeName('PhoneBackup_'+((dev.brand?dev.brand+'_':'')+(dev.model||'telefon')).replace(/\s+/g,'_')+(dev.serial?'_'+dev.serial:''))}
+KV.get('base').then(h=>{if(h&&!bk.base){bk.base=h;renderDest()}});
 async function runBackup(){
   if(!adb||!scan)return;
-  if(!bk.root&&!await pickDest())return;
-  if(!await ensurePerm(bk.root,'readwrite'))return;
-  const name=backupFolderName();$('destTxt').textContent=bk.root.name+'\\'+name;
-  const L=new LocalDir(await bk.root.getDirectoryHandle(name,{create:true}));
+  if(!bk.base&&!await pickDest())return;
+  if(!await ensurePerm(bk.base,'readwrite')){$('destHint').innerHTML='<span class="err">'+tr('Brak zgody na zapis w tym folderze – kliknij „Zmień folder…”.','No permission to write to this folder – click “Change folder…”.')+'</span>';return}
+  await findPrev();
+  let name,dh;
+  if(bk.prev&&$('oCont').checked){name=bk.prev.n;dh=bk.prev.h}
+  else{const base=newFolderName();name=base;for(let i=2;;i++){try{await bk.base.getDirectoryHandle(name);name=base+' ('+i+')'}catch(e){break}}dh=await bk.base.getDirectoryHandle(name,{create:true})}
+  const where=bk.base.name+'\\'+name;$('destTxt').textContent=where;
+  const L=new LocalDir(dh);
   const meta=(await L.readJson('backup.json'))||{app:'phone-backup',version:1,created:new Date().toISOString(),files:[],wa:[],apps:{}};
   meta.device={brand:dev.brand,model:dev.model,device:dev.device,serial:dev.serial,android:dev.android,sdk:dev.sdk};
   const fMap=new Map(meta.files.map(x=>[x[0],x])),wMap=new Map((meta.wa||[]).map(x=>[x[0],x]));
@@ -752,7 +782,7 @@ async function runBackup(){
   if(!jobs.length&&!doCont){P1.el.hidden=false;P1.finish(tr('Nic nie zaznaczono.','Nothing selected.'));return}
   await workStart('bStop1');
   P1.start(jobs.reduce((s,j)=>s+j.size,0),jobs.length+(doCont?1:0));
-  log('--- '+tr('Kopia zapasowa','Backup')+' '+new Date().toLocaleString()+' → '+bk.root.name+'\\'+name);
+  log('--- '+tr('Kopia zapasowa','Backup')+' '+new Date().toLocaleString()+' → '+where);
   let lastSave=performance.now(),contRes='';
   const save=async()=>{meta.files=[...fMap.values()];meta.wa=[...wMap.values()];meta.updated=new Date().toISOString();await L.writeText('backup.json',JSON.stringify(meta))};
   try{
@@ -776,8 +806,8 @@ async function runBackup(){
       if(performance.now()-lastSave>15000){lastSave=performance.now();await save()}
     }
     await save();
-    const msg='<span class="okc">✔ '+tr('Kopia gotowa.','Backup complete.')+'</span> '+tr('Skopiowano ','Copied ')+fmtN(P1.n-P1.skip-P1.err)+tr(' plików (',' files (')+fmtB(P1.b)+')'+(P1.skip?tr(', pominięto ',', skipped ')+fmtN(P1.skip)+tr(' bez zmian',' unchanged'):'')+(P1.err?', <span class="err">'+tr('błędy: ','errors: ')+P1.err+tr(' – szczegóły w dzienniku',' – see the log')+'</span>':'')+'.'+(contRes?'<br>'+contRes:'')+'<br>'+tr('Folder: ','Folder: ')+'<span class="mono">'+esc(bk.root.name+'\\'+name)+'</span>';
-    P1.finish(msg);log(tr('Kopia gotowa.','Backup complete.'));
+    const msg='<span class="okc">✔ '+tr('Kopia gotowa.','Backup complete.')+'</span> '+tr('Skopiowano ','Copied ')+fmtN(P1.n-P1.skip-P1.err)+tr(' plików (',' files (')+fmtB(P1.b)+')'+(P1.skip?tr(', pominięto ',', skipped ')+fmtN(P1.skip)+tr(' bez zmian',' unchanged'):'')+(P1.err?', <span class="err">'+tr('błędy: ','errors: ')+P1.err+tr(' – szczegóły w dzienniku',' – see the log')+'</span>':'')+'.'+(contRes?'<br>'+contRes:'')+'<br>'+tr('Folder: ','Folder: ')+'<span class="mono">'+esc(where)+'</span>';
+    P1.finish(msg);log(tr('Kopia gotowa.','Backup complete.'));bk.prev={n:name,h:dh,m:meta};$('oCont').checked=true;renderDest();
   }catch(e){try{await save()}catch(x){}
     P1.finish(e.cancelled?'<span class="wrn">'+tr('Zatrzymano. To, co skopiowane, zostaje – kolejne uruchomienie dokończy kopię.','Stopped. What was copied stays – the next run will finish the backup.')+'</span>':'<span class="err">'+esc(e.message||e)+'</span>');
     log((e.cancelled?'':'! ')+(e.message||e))}
@@ -838,7 +868,7 @@ async function exportContacts(){
 /* ===== Przywracanie ===== */
 $('bSrc').onclick=async()=>{
   if(!window.showDirectoryPicker)return;
-  let h;try{h=await window.showDirectoryPicker({id:'phone-backup',mode:'read'})}catch(e){return}
+  let h;try{h=await window.showDirectoryPicker({id:'phone-backup-src',mode:'read',startIn:bk.base||'downloads'})}catch(e){return}
   let L=new LocalDir(h),meta=await L.readJson('backup.json'),name=h.name;
   if(!meta||meta.app!=='phone-backup'){ /* może wskazano folder nad kopią */
     const found=[];for await(const [n,sub] of h.entries())if(sub.kind==='directory'){const m=await new LocalDir(sub).readJson('backup.json');if(m&&m.app==='phone-backup')found.push({n,sub,m})}
