@@ -71,6 +71,23 @@ b.path{font-weight:700;background:light-dark(#f1eee9,#2b2723);padding:1px 6px;bo
 .phone::before{content:"";position:absolute;top:10px;left:50%;width:36px;height:6px;margin-left:-18px;border-radius:3px;background:var(--ink)}
 .phone b{position:absolute;inset:auto 0 42%;text-align:center;font-size:30px;font-weight:800;color:var(--acc)}
 .phone small{position:absolute;inset:auto 8px 28%;text-align:center;font-size:12px;color:var(--mute)}
+/* okno „Zezwolić na debugowanie USB?” na obrazku telefonu – znika po połączeniu (jak w Debloat Pro) */
+.adbdlg{position:absolute;inset:22px 6px 8px;border-radius:14px;background:rgb(0 0 0/.55);display:flex;align-items:center;padding:0 5px;z-index:1}
+.adbdlg>div{background:light-dark(#fff,#2f2b27);color:var(--ink);border-radius:12px;padding:9px 8px 7px;font-size:10px;line-height:1.3;box-shadow:0 4px 14px rgb(0 0 0/.35);width:100%;text-align:left}
+.adbdlg p{margin:0}
+.adbdlg .dt{font-weight:800;font-size:11.5px;margin-bottom:4px}
+.adbdlg .dk{color:var(--mute);font-size:8.5px;margin-bottom:6px}
+.adbdlg .dc{display:flex;gap:5px;align-items:flex-start;font-weight:600;margin-bottom:7px}
+.adbdlg .dc i{flex:none;width:12px;height:12px;border-radius:3px;background:#1a73e8;color:#fff;font-style:normal;font-size:9px;line-height:12px;text-align:center;font-weight:800}
+.adbdlg .db{display:flex;justify-content:flex-end;gap:10px;font-weight:700;color:#1a73e8;align-items:center}
+.adbdlg .ok,.adbdlg .dc i{animation:adbp 1.6s ease-in-out infinite}
+.adbdlg .ok{padding:3px 7px;border-radius:6px}
+@keyframes adbp{0%,100%{box-shadow:0 0 0 0 rgb(230 57 70/.0)}50%{box-shadow:0 0 0 4px rgb(230 57 70/.75)}}
+@media (prefers-reduced-motion:reduce){.adbdlg .ok,.adbdlg .dc i{animation:none;box-shadow:0 0 0 3px rgb(230 57 70/.75)}}
+html.conn .adbdlg{display:none}
+.phone.tap{cursor:pointer;transition:transform .12s}.phone.tap:hover{transform:translateY(-2px)}.phone.tap:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.phone.tap .adbdlg{inset:22px 6px 42px}.ptap{position:absolute;left:22px;right:22px;bottom:11px;z-index:2;padding:5px 4px;border-radius:999px;background:var(--acc);color:#fff;font-size:11.5px;font-weight:700;text-align:center;line-height:1.2}
+html.conn .ptap{background:light-dark(#fff,#2f2b27);color:var(--ink);border:1.5px solid var(--line)}
 @media (max-width:560px){.devcard{grid-template-columns:minmax(0,1fr)}.phone{display:none}}
 dl.spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0}
 dl.spec dt{color:var(--mute)}dl.spec dd{margin:0;font-weight:600}
@@ -160,7 +177,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
   <div class="sg">
     <div>
       <div class="card devcard">
-        <div class="phone"><b id="phB">ADB</b><small id="phS" data-t="phS">niepołączony</small></div>
+        <div class="phone tap" id="phTap" role="button" tabindex="0"><div class="adbdlg" aria-hidden="true"><div><p class="dt" data-t="dlgT">Zezwolić na debugowanie USB?</p><p class="dk" data-t="dlgK">Odcisk cyfrowy klucza RSA komputera:<br>3A:9F:51:…:E4:C2</p><p class="dc"><i>✓</i><span data-t="dlgC">Zawsze zezwalaj z tego komputera</span></p><p class="db"><span data-t="dlgN">Anuluj</span><span class="ok" data-t="dlgY">Zezwól</span></p></div></div><b id="phB">ADB</b><small id="phS" data-t="phS">niepołączony</small><span class="ptap" id="phTapL"></span></div>
         <div>
           <dl class="spec" id="spec"><dt data-t="dModel">Model</dt><dd>—</dd></dl>
           <div class="go"><button class="btn pri" id="bConn" data-t="bConn">Połącz z telefonem</button><button class="btn" id="bDisc" hidden data-t="bDisc">Rozłącz</button></div>
@@ -277,7 +294,7 @@ bo:'<li><b class="path">Settings → About phone</b> → tap <b>Build number</b>
 infoH:'Notes',infoH2:'Notes',infoH3:'Notes',infoH4:'Notes',
 i1a:'USB debugging lets a computer read and write files on the phone and send it commands (ADB). The page works in Chrome, Edge or Opera on a computer – nothing to install.',
 i1b:'If this phone has already been connected to <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro</a> in this browser, it will not ask for permission again – both pages use the same ADB key.',
-h2:'Connect the phone',phS:'not connected',dModel:'Model',bConn:'Connect phone',bDisc:'Disconnect',
+h2:'Connect the phone',phS:'not connected',dModel:'Model',bConn:'Connect phone',bDisc:'Disconnect',dlgT:'Allow USB debugging?',dlgK:'The computer\'s RSA key fingerprint is:<br>3A:9F:51:…:E4:C2',dlgC:'Always allow from this computer',dlgN:'Cancel',dlgY:'Allow',
 i2a:'After clicking, pick the phone from the list. The phone will ask “Allow USB debugging?” – tick <b>Always allow</b> and tap <b>Allow</b>.',
 i2b:'If the page says the phone is busy, close other ADB programs (Android Studio, scrcpy, Debloat Pro Connector) or run <span class="mono">adb kill-server</span> in a command prompt.',
 i2c:'Once connected, the page checks what is on the phone: folders with photos and files, contacts, apps and WhatsApp. It only reads – nothing is changed.',
@@ -559,7 +576,7 @@ let bk={base:null,prev:null},rs={dir:null,meta:null,name:'',installed:new Set()}
 const aSel=new Set(),raSel=new Set();
 
 function chipText(){return {on:tr('Połączono','Connected')+(dev.model?': '+dev.model:''),busy:tr('Łączenie…','Connecting…'),lost:tr('Rozłączono','Disconnected'),off:tr('Niepołączony','Not connected'),work:tr('Pracuję…','Working…')}[connState]}
-function setConn(st){if(st)connState=st;const on=!!adb;$('chip').classList.toggle('on',on);$('chipTxt').textContent=chipText();
+function setConn(st){if(st)connState=st;const on=!!adb;document.documentElement.classList.toggle('conn',on);if($('phTapL'))$('phTapL').textContent=on?tr('Rozłącz','Disconnect'):tr('▶ Połącz','▶ Connect');$('chip').classList.toggle('on',on);$('chipTxt').textContent=chipText();
   $('bConn').hidden=on;$('bDisc').hidden=!on;$('bConn').disabled=busy;$('bDisc').disabled=busy;
   $('bBackup').disabled=!on||busy||scanning||!scan;$('bScan').disabled=!on||busy||scanning;
   $('bRestore').disabled=!on||busy||!rs.meta;$('bDest').disabled=busy;$('bSrc').disabled=busy;
@@ -1011,6 +1028,7 @@ $('bBack').onclick=async()=>{
 };
 /* ===== Start ===== */
 $('bConn').onclick=connect;$('bDisc').onclick=disconnect;
+{const ph=$('phTap'),go=()=>{if(busy)return;if(adb)disconnect();else connect()};ph.onclick=go;ph.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
 if(!navigator.usb||!window.showDirectoryPicker){$('noApi').hidden=false;$('noApi').innerHTML=tr('Ta przeglądarka nie obsługuje WebUSB albo zapisu do folderów na dysku. Otwórz stronę w <b>Chrome</b>, <b>Edge</b> lub <b>Operze</b> na komputerze (Windows, macOS, Linux, ChromeOS).','This browser does not support WebUSB or saving to folders on disk. Open the page in <b>Chrome</b>, <b>Edge</b> or <b>Opera</b> on a computer (Windows, macOS, Linux, ChromeOS).')}
 applyLang();
 </script>
