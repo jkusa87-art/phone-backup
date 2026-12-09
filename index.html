@@ -576,7 +576,10 @@ async function connect(){
   const a=new Adb(d);
   try{await a.open(t=>{$('connMsg').textContent=t})}
   catch(e){busy=false;await a.close();setConn('off');
-    $('connMsg').innerHTML='<span class="err">'+(e.message==='BUSY'?tr('Telefon jest zajęty przez inny program – najczęściej serwer ADB (adb.exe). Zamknij go: naciśnij <b>Win+R</b>, wpisz <span class="mono">cmd</span> i uruchom <span class="mono">taskkill /IM adb.exe /F</span>, potem odłącz i podłącz kabel.','The phone is busy with another program – usually the ADB server (adb.exe). Close it: press <b>Win+R</b>, type <span class="mono">cmd</span> and run <span class="mono">taskkill /IM adb.exe /F</span>, then replug the cable.'):esc(e.message||e))+'</span>';return}
+    $('connMsg').innerHTML='<span class="err">'+(e.message==='BUSY'?tr('Telefon jest zajęty – połączenie USB trzyma inna karta albo inny program.','The phone is busy – another tab or program holds the USB connection.')+'</span><ol class="how" style="margin-top:8px">'+
+      tr('<li><b>Inna karta w tej przeglądarce</b> z Debloat Pro albo Phone Backup połączona z telefonem – kliknij tam <b>Rozłącz</b> albo zamknij tę kartę.</li><li><b>Serwer ADB</b> (adb.exe – Debloat Pro Connector, Android Studio, scrcpy): naciśnij <b>Win+R</b>, wpisz <span class="mono">cmd</span> i uruchom <span class="mono">taskkill /IM adb.exe /F</span>.</li><li>Potem odłącz i podłącz kabel i kliknij <b>Połącz z telefonem</b>.</li>',
+         '<li><b>Another tab in this browser</b> with Debloat Pro or Phone Backup connected to the phone – click <b>Disconnect</b> there or close that tab.</li><li><b>The ADB server</b> (adb.exe – Debloat Pro Connector, Android Studio, scrcpy): press <b>Win+R</b>, type <span class="mono">cmd</span> and run <span class="mono">taskkill /IM adb.exe /F</span>.</li><li>Then replug the cable and click <b>Connect phone</b>.</li>')+'</ol><span id="busyFix"></span>':esc(e.message||e)+'</span>');
+    if(e.message==='BUSY')busyCon();return}
   adb=a;
   dev={model:a.prop('ro.product.model'),device:a.prop('ro.product.device'),serial:d.serialNumber||''};
   try{const r=(await a.shell('getprop ro.product.brand;getprop ro.build.version.release;getprop ro.build.version.sdk;df -k /sdcard 2>/dev/null|tail -n 1')).split('\n');
@@ -587,6 +590,17 @@ async function connect(){
   if(rs.dir)loadRestoreTargets();
   scanAll();
 }
+/* Debloat Pro Connector (jeśli działa) potrafi zatrzymać swój adb.exe */
+async function busyCon(){
+  let h=null;try{const c=new AbortController();setTimeout(()=>c.abort(),1500);const r=await fetch('http://127.0.0.1:8766/v1/hello',{headers:{'X-Debloat-Pro':'1'},signal:c.signal,cache:'no-store'});if(r.ok)h=await r.json()}catch(e){}
+  if(!h||h.app!=='debloat-pro-connector'||!$('busyFix'))return;
+  $('busyFix').innerHTML='<button class="btn pri" id="bRelease">'+tr('Zwolnij telefon (zatrzymaj ADB Connectora)','Release the phone (stop the Connector’s ADB)')+'</button>';
+  $('bRelease').onclick=async()=>{$('bRelease').disabled=true;let ok=false;
+    try{const r=await fetch('http://127.0.0.1:8766/v1/release',{method:'POST',headers:{'X-Debloat-Pro':'1','Content-Type':'application/json'},body:'{}'});ok=r.ok}catch(e){}
+    $('busyFix').innerHTML=ok?'<span class="okc">'+tr('✔ Zwolniono. Odłącz i podłącz kabel, potem kliknij „Połącz z telefonem”.','✔ Released. Replug the cable, then click “Connect phone”.')+'</span>':'<span class="err">'+tr('Nie udało się – użyj polecenia powyżej.','That did not work – use the command above.')+'</span>'};
+}
+/* przy zamknięciu karty oddajemy telefon, żeby inne karty (Debloat Pro) mogły się połączyć */
+addEventListener('pagehide',()=>{if(adb){try{adb.alive=false;adb.dev.close()}catch(e){}}});
 async function disconnect(){await resetSync();if(adb){const a=adb;adb=null;await a.close()}scan=null;setConn('off');renderSpec();renderScan();$('connMsg').textContent=''}
 navigator.usb&&navigator.usb.addEventListener('disconnect',e=>{if(adb&&e.device===adb.dev){adb.alive=false;onLost(new Error(tr('kabel odłączony','cable unplugged')))}});
 
