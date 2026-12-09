@@ -181,7 +181,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
   <h2><span class="num">3</span><span data-t="h3">Zrób kopię zapasową na dysk</span></h2>
   <div class="sg">
     <div>
-      <div class="card dest"><button class="btn" id="bDest" data-t="bDest">Wybierz folder na kopię…</button><span><span data-t="destL">Kopia trafi do:</span> <span class="p" id="destTxt">—</span></span></div>
+      <div class="card dest"><button class="btn" id="bDest" data-t="bDest">Wybierz folder na kopię…</button><span><span data-t="destL">Kopia trafi do:</span> <span class="p" id="destTxt">—</span></span><p class="lead" style="margin:0;flex-basis:100%;font-size:14px" data-t="destHint">Chrome nie pozwala zapisywać bezpośrednio do folderów <b>Pobrane</b>, <b>Pulpit</b> ani folderu użytkownika – w oknie wyboru kliknij <b>Nowy folder</b> (np. „Kopie telefonów”), wejdź do niego i wybierz go. Może być też folder na innym dysku, np. <span class="mono">D:\Kopie</span>.</p></div>
 
       <div class="cat"><div class="ch"><input type="checkbox" id="cFiles" checked><label class="t" for="cFiles"><b data-t="cFilesT">Zdjęcia, filmy i pliki</b><p data-t="cFilesD">Aparat, zrzuty ekranu, pobrane, dokumenty, muzyka i nagrania.</p></label><span class="sz" id="szFiles">—</span></div>
         <div class="body"><div id="fRows"></div>
@@ -282,6 +282,7 @@ i2a:'After clicking, pick the phone from the list. The phone will ask “Allow U
 i2b:'If the page says the phone is busy, close other ADB programs (Android Studio, scrcpy, Debloat Pro Connector) or run <span class="mono">adb kill-server</span> in a command prompt.',
 i2c:'Once connected, the page checks what is on the phone: folders with photos and files, contacts, apps and WhatsApp. It only reads – nothing is changed.',
 h3:'Back up to disk',bDest:'Choose backup folder…',destL:'Backup goes to:',
+destHint:'Chrome does not allow saving directly to <b>Downloads</b>, <b>Desktop</b> or the user folder – in the picker click <b>New folder</b> (e.g. “Phone backups”), open it and choose it. A folder on another drive also works, e.g. <span class="mono">D:\\Backups</span>.',
 cFilesT:'Photos, videos and files',cFilesD:'Camera, screenshots, downloads, documents, music and recordings.',
 oThumbs:'skip thumbnails (.thumbnails)',oTrash:'skip files in the bin',
 cContT:'Contacts',cContD:'Stored on the phone and in accounts – to a <span class="mono">.vcf</span> file that any phone, Gmail or Outlook can open.',
@@ -726,7 +727,7 @@ function concat(parts,n){if(parts.length===1)return parts[0];const o=new Uint8Ar
 /* ===== Kopia zapasowa ===== */
 async function pickDest(){
   if(!window.showDirectoryPicker)return false;
-  try{bk.root=await window.showDirectoryPicker({id:'phone-backup',mode:'readwrite',startIn:'documents'})}catch(e){return false}
+  try{bk.root=await window.showDirectoryPicker({id:'phone-backup',mode:'readwrite',startIn:'downloads'})}catch(e){return false}
   $('destTxt').textContent=bk.root.name+'\\'+backupFolderName();return true;
 }
 $('bDest').onclick=pickDest;
