@@ -199,7 +199,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
         <div class="body"><div id="waInfo"></div>
           <div class="opts"><label><input type="checkbox" id="oWaMedia" checked><span data-t="oWaMedia">razem z multimediami z czatów (folder Media)</span></label></div></div></div>
 
-      <div class="go"><button class="btn pri" id="bBackup" disabled data-t="bBackup">Zrób kopię zapasową</button><button class="btn" id="bScan" disabled data-t="bScan">Sprawdź telefon ponownie</button><button class="btn" id="bStop1" hidden data-t="bStop">Zatrzymaj</button></div>
+      <div class="go"><button class="btn pri" id="bBackup" disabled data-t="bBackup">Zrób kopię zapasową</button><button class="btn" id="bScan" disabled data-t="bScan">Sprawdź telefon ponownie</button><button class="btn" id="bStop1" hidden data-t="bStop">Zatrzymaj</button><button class="btn" id="bBack" hidden data-t="bBack">← Wróć do Debloat Pro</button></div>
       <div class="prog" id="prog1" hidden><div class="bar"><i></i></div><div class="ptxt"></div><div class="pcur"></div><div class="sum"></div></div>
     </div>
     <aside class="info"><p class="infoh" data-t="infoH3">Objaśnienia</p>
@@ -252,7 +252,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
 <footer><div class="wrap"><span data-t="foot">Phone Backup by Paker. Darmowy, bez reklam, bez zbierania danych – wszystko dzieje się między przeglądarką a telefonem. Klucz ADB jest zapisany w tej przeglądarce (wspólny z Debloat Pro).</span> © 2026 jkusa87-art · <span data-t="lic">Licencja</span> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/jkusa87-art/phone-backup" data-t="src">Kod źródłowy</a> · <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro for Android by Paker</a></div></footer>
 
 <script>
-let lang='pl';try{lang=localStorage.getItem('paker.backup.lang')||((navigator.language||'').toLowerCase().startsWith('pl')?'pl':'en')}catch(e){}
+let lang='pl';try{lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('paker.backup.lang')||((navigator.language||'').toLowerCase().startsWith('pl')?'pl':'en')}catch(e){}
 const tr=(pl,en)=>lang==='en'?en:pl;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -301,6 +301,7 @@ rContD:'The .vcf file goes to the Download folder and the phone opens the contac
 rAppsD:'Installed one by one. Apps already installed are skipped by default. Without app data.',
 rWaD:'The chat backup goes back to <span class="mono">Android/media/com.whatsapp</span>. Do it <b>before you open WhatsApp for the first time</b> on the new phone – then install (or open) it, verify the same number and choose <b>Restore</b>.',
 bRestore:'Restore selected',
+bBack:'← Back to Debloat Pro',
 i4a:'Unplug the old phone, plug in the new one, connect it in step 2 and choose the backup folder (the one with <span class="mono">backup.json</span> or the folder above it).',
 i4b:'Apps installed from the backup are marked as coming from the Play Store, so they will update normally later. If the new phone has a different processor, some apps may fail to install – then get them from the Play Store.',
 i4c:'Contacts: if the import does not open by itself, open <b class="path">Contacts → Settings → Import</b> on the phone and pick <span class="mono">PhoneBackup_kontakty.vcf</span> from the Download folder.',
@@ -999,6 +1000,15 @@ async function openVcf(target){
   }catch(e){return false}
 }
 
+/* ===== Powrót do Debloat Pro (gdy kopię otwarto stamtąd) ===== */
+const fromDebloat=/[?&]from=debloat/.test(location.search);
+$('bBack').hidden=!fromDebloat;
+$('bBack').onclick=async()=>{
+  if(busy&&!confirm(tr('Kopia trwa – przerwać i wrócić?','A backup is running – stop and go back?')))return;
+  cancelReq=true;await disconnect();
+  if(window.opener&&!window.opener.closed){try{window.opener.focus()}catch(e){}window.close()}
+  location.href='https://jkusa87-art.github.io/debloat-pro/';
+};
 /* ===== Start ===== */
 $('bConn').onclick=connect;$('bDisc').onclick=disconnect;
 if(!navigator.usb||!window.showDirectoryPicker){$('noApi').hidden=false;$('noApi').innerHTML=tr('Ta przeglądarka nie obsługuje WebUSB albo zapisu do folderów na dysku. Otwórz stronę w <b>Chrome</b>, <b>Edge</b> lub <b>Operze</b> na komputerze (Windows, macOS, Linux, ChromeOS).','This browser does not support WebUSB or saving to folders on disk. Open the page in <b>Chrome</b>, <b>Edge</b> or <b>Opera</b> on a computer (Windows, macOS, Linux, ChromeOS).')}
