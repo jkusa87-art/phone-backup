@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<!--
+  Phone Backup by Paker
+  Copyright (C) 2026 jkusa87-art
+  Licencja / License: GNU GPL v3.0 – https://www.gnu.org/licenses/gpl-3.0.html (pełny tekst: plik LICENSE w repozytorium)
+  Źródła / Source: https://github.com/jkusa87-art/phone-backup
+  Kopie i przeróbki muszą pozostać otwarte na tej samej licencji i zachować tę informację. Nazwa „Phone Backup by Paker” i grafiki nie są objęte GPL.
+  Copies and modified versions must stay open under the same licence and keep this notice. The name and graphics are not covered by the GPL.
+-->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phone Backup by Paker – kopia zapasowa Androida przez debugowanie USB (ADB)</title>
+<meta name="description" content="Phone Backup by Paker – kopia zdjęć, plików, kontaktów, aplikacji (APK) i WhatsAppa z Androida na dysk komputera przez debugowanie USB (ADB), prosto z przeglądarki, bez instalowania programów. Darmowe, bez reklam.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23c8371e%27/%3E%3Crect x=%2218%27 y=%2710%27 width=%2228%27 height=%2744%27 rx=%275%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%275%27/%3E%3Cpath d=%27M32 22v18m-8-8 8 8 8-8%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%275%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Ta sama rodzina co Debloat Pro: kamień #e7e4df, czerń, cegła #c8371e; Schibsted Grotesk; kroki w jednej kolumnie */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#161412,#ece8e2);--mute:light-dark(#5f5a54,#a39d95);--line:light-dark(#cfcac3,#3a3530);--acc:#c8371e;--ok:light-dark(#2f6b3a,#7fc28b);--warn:light-dark(#9a5b00,#e9b15c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+h3{font-size:19px;font-weight:800;margin-bottom:6px}
+code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+button,select,input{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:700}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.sg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.info{position:sticky;top:64px;background:light-dark(#f4f2ee,#1d1a17);border:1.5px solid var(--line);border-left:5px solid var(--acc);border-radius:10px;padding:16px 18px;font-size:15px}
+.info p{margin:0 0 10px}
+.infoh{margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.kicker{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--mute)}
+@media (max-width:900px){.sg{grid-template-columns:minmax(0,1fr)}.info{position:static}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--ink);color:var(--bg);padding:22px 0}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:clamp(28px,4vw,44px);font-weight:800}
+header h1 small{font-weight:800;font-size:.55em;color:var(--acc);margin-left:4px;vertical-align:.35em;border:2px solid var(--acc);border-radius:6px;padding:0 6px}
+header h1 .by{font-weight:500;font-size:.45em;opacity:.75;white-space:nowrap}
+header .sub{margin:6px 0 0;font-size:clamp(17px,2vw,21px);font-weight:700;color:var(--bg)}
+header p{margin:4px 0 0;color:light-dark(#cfcac3,#5f5a54);max-width:62ch}
+.hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1.5px solid currentColor;font-weight:700;font-size:14px;white-space:nowrap}
+.chip i{width:10px;height:10px;border-radius:50%;background:#888}.chip.on i{background:#4cc35f}
+.lang{display:inline-flex;border:1.5px solid currentColor;border-radius:99px;overflow:hidden}
+.lang button{border:0;background:none;color:inherit;font-weight:700;font-size:14px;padding:8px 12px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+nav.steps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
+nav.steps .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px}
+@media(min-width:900px){nav.steps .wrap{flex-wrap:wrap;justify-content:center}}
+nav.steps a{flex:none;padding:8px 12px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav.steps a:hover{background:var(--panel)}
+section{padding:clamp(28px,4vw,48px) 0;border-bottom:1.5px solid var(--line)}
+.num{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;margin-right:12px;vertical-align:middle;font-size:18px}
+.lead{color:var(--mute);max-width:70ch;margin:10px 0 18px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+ol.how{margin:0;padding-left:22px}ol.how li{margin:6px 0}
+details.brand{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;margin-top:10px}
+details.brand summary{cursor:pointer;padding:14px 18px;font-weight:700;min-height:44px}
+details.brand>div{padding:0 18px 16px}
+b.path{font-weight:700;background:light-dark(#f1eee9,#2b2723);padding:1px 6px;border-radius:4px}
+.devcard{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center}
+.phone{width:150px;height:270px;border-radius:22px;border:3px solid var(--ink);background:linear-gradient(160deg,light-dark(#fbfaf8,#2b2723),light-dark(#ddd8d1,#151311));position:relative;box-shadow:6px 8px 0 light-dark(#cfcac3,#0c0b0a)}
+.phone::before{content:"";position:absolute;top:10px;left:50%;width:36px;height:6px;margin-left:-18px;border-radius:3px;background:var(--ink)}
+.phone b{position:absolute;inset:auto 0 42%;text-align:center;font-size:30px;font-weight:800;color:var(--acc)}
+.phone small{position:absolute;inset:auto 8px 28%;text-align:center;font-size:12px;color:var(--mute)}
+@media (max-width:560px){.devcard{grid-template-columns:minmax(0,1fr)}.phone{display:none}}
+dl.spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0}
+dl.spec dt{color:var(--mute)}dl.spec dd{margin:0;font-weight:600}
+.err{color:var(--acc);font-weight:600}.okc{color:var(--ok);font-weight:600}.wrn{color:var(--warn);font-weight:600}
+.cat{border:1.5px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:12px}
+.cat>.ch{display:flex;gap:12px;align-items:flex-start;padding:14px 18px}
+.cat>.ch input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--acc)}
+.cat>.ch .t{flex:1}.cat>.ch .t b{font-size:17px}.cat>.ch .t p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.cat>.ch .sz{font-weight:700;white-space:nowrap;text-align:right}
+.cat .body{padding:0 18px 14px 52px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.row input{width:18px;height:18px;accent-color:var(--acc)}
+.row .c{color:var(--mute);white-space:nowrap;text-align:right}.row .s{font-weight:700;white-space:nowrap;text-align:right;min-width:70px}
+.row .mono{font-size:13px}
+.opts{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--acc)}
+.applist{max-height:360px;overflow:auto;margin-top:8px;border-bottom:1px solid var(--line)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.tools input[type=search]{min-height:36px;padding:4px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 200px}
+.note{border-left:4px solid var(--warn);background:light-dark(#fff6e8,#2d2419);padding:10px 14px;border-radius:6px;margin:10px 0;font-size:15px}
+.note.red{border-color:var(--acc);background:light-dark(#fbe9e5,#3a1a14)}
+.dest{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.dest .p{font-weight:700;overflow-wrap:anywhere}
+.go{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.prog{margin-top:16px;padding:14px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel)}
+.bar{height:14px;border-radius:7px;background:light-dark(#e7e4df,#2b2723);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.ptxt{margin-top:8px;font-weight:700}.pcur{color:var(--mute);font-size:14px;overflow-wrap:anywhere;margin-top:2px}
+.sum{margin-top:12px;font-size:15px}
+pre#log{background:#161412;color:#d8d3cc;padding:14px;border-radius:10px;max-height:300px;overflow:auto;font-size:13px;white-space:pre-wrap;margin:14px 0 0}
+ul.lim{margin:0;padding-left:20px}ul.lim li{margin:8px 0}
+footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inherit}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Phone <small>Backup</small> <span class="by">by Paker</span></h1>
+  <p class="sub" data-t="sub">Kopia zapasowa telefonu z Androidem przez debugowanie USB (ADB)</p>
+  <p data-t="tag">Zdjęcia, filmy, pliki, kontakty, aplikacje i WhatsApp – prosto na dysk komputera, kablem, bez chmury i bez instalowania programów. Przywracanie na ten sam albo nowy telefon.</p></div>
+  <div class="hr"><span class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="true">PL</button><button data-lang="en" aria-pressed="false">EN</button></span>
+  <span class="chip" id="chip"><i></i><span id="chipTxt"></span></span></div>
+</div></header>
+<nav class="steps"><div class="wrap">
+  <a href="#krok1" data-t="n1">1. Debugowanie USB</a><a href="#krok2" data-t="n2">2. Połączenie</a><a href="#krok3" data-t="n3">3. Kopia zapasowa</a><a href="#krok4" data-t="n4">4. Przywracanie</a><a href="#krok5" data-t="n5">5. Czego nie skopiuje</a>
+</div></nav>
+
+<div class="wrap"><p id="noApi" class="note red" hidden></p></div>
+
+<section id="krok1"><div class="wrap">
+  <p class="kicker" data-t="k1">Krok 1 z 4</p>
+  <h2><span class="num">1</span><span data-t="h1">Włącz debugowanie USB w telefonie</span></h2>
+  <div class="sg">
+    <div>
+      <div class="card"><ol class="how" data-t="gen">
+        <li>Otwórz <b class="path">Ustawienia → Informacje o telefonie</b>.</li>
+        <li>Stuknij <b>7 razy</b> w numer wersji / kompilacji, aż pojawi się „Jesteś programistą”.</li>
+        <li>Wejdź w <b class="path">Opcje programisty</b> i włącz <b>Debugowanie USB</b>.</li>
+        <li>Podłącz telefon kablem z transmisją danych (nie tylko do ładowania).</li>
+      </ol></div>
+      <details class="brand"><summary>Xiaomi, Redmi, POCO (MIUI / HyperOS)</summary><div><ol class="how" data-t="bx">
+        <li><b class="path">Ustawienia → O telefonie</b> → 7× w <b>Wersja MIUI</b> (HyperOS: <b>Wersja OS</b>).</li>
+        <li><b class="path">Ustawienia → Ustawienia dodatkowe → Opcje programisty</b> → <b>Debugowanie USB</b>.</li>
+        <li>Do <b>przywracania aplikacji</b> włącz też <b>Instaluj przez USB</b> (MIUI wymaga zalogowanego konta Mi i karty SIM). Do samej kopii nie jest potrzebne.</li>
+      </ol></div></details>
+      <details class="brand"><summary>Samsung (One UI)</summary><div><ol class="how" data-t="bs">
+        <li><b class="path">Ustawienia → Telefon – informacje → Informacje o oprogramowaniu</b> → 7× w <b>Numer wersji</b>.</li>
+        <li><b class="path">Ustawienia → Opcje programisty</b> → <b>Debugowanie USB</b>.</li>
+        <li>Wyłącz na czas pracy <b>Blokadę automatyczną</b> (Auto Blocker, One UI 6+) – blokuje polecenia przez USB.</li>
+      </ol></div></details>
+      <details class="brand"><summary data-t="boS">Inne marki</summary><div><ol class="how" data-t="bo">
+        <li><b class="path">Ustawienia → Informacje o telefonie</b> → 7× w <b>Numer kompilacji</b>.</li>
+        <li><b class="path">Ustawienia → System → Opcje programisty</b> (albo <b class="path">Ustawienia dodatkowe</b>) → <b>Debugowanie USB</b>.</li>
+      </ol></div></details>
+    </div>
+    <aside class="info"><p class="infoh" data-t="infoH">Objaśnienia</p>
+      <p data-t="i1a">Debugowanie USB pozwala komputerowi czytać i zapisywać pliki w telefonie oraz wydawać mu polecenia (ADB). Strona działa w Chrome, Edge lub Operze na komputerze – nic nie instalujesz.</p>
+      <p data-t="i1b">Jeśli ten telefon był już łączony z <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro</a> w tej przeglądarce, nie zapyta ponownie o zgodę – obie strony używają tego samego klucza ADB.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section id="krok2"><div class="wrap">
+  <p class="kicker" data-t="k2">Krok 2 z 4</p>
+  <h2><span class="num">2</span><span data-t="h2">Połącz telefon</span></h2>
+  <div class="sg">
+    <div>
+      <div class="card devcard">
+        <div class="phone"><b id="phB">ADB</b><small id="phS" data-t="phS">niepołączony</small></div>
+        <div>
+          <dl class="spec" id="spec"><dt data-t="dModel">Model</dt><dd>—</dd></dl>
+          <div class="go"><button class="btn pri" id="bConn" data-t="bConn">Połącz z telefonem</button><button class="btn" id="bDisc" hidden data-t="bDisc">Rozłącz</button></div>
+          <p id="connMsg" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+    <aside class="info"><p class="infoh" data-t="infoH2">Objaśnienia</p>
+      <p data-t="i2a">Po kliknięciu wybierz telefon z listy. Na telefonie pojawi się pytanie „Zezwolić na debugowanie USB?” – zaznacz <b>Zawsze zezwalaj</b> i stuknij <b>Zezwól</b>.</p>
+      <p data-t="i2b">Jeśli strona pisze, że telefon jest zajęty, zamknij inne programy ADB (Android Studio, scrcpy, Debloat Pro Connector) albo wpisz w wierszu poleceń <span class="mono">adb kill-server</span>.</p>
+      <p data-t="i2c">Po połączeniu strona sama sprawdzi, co jest w telefonie: foldery ze zdjęciami i plikami, kontakty, aplikacje i WhatsApp. Tylko czyta – niczego nie zmienia.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section id="krok3"><div class="wrap">
+  <p class="kicker" data-t="k3">Krok 3 z 4</p>
+  <h2><span class="num">3</span><span data-t="h3">Zrób kopię zapasową na dysk</span></h2>
+  <div class="sg">
+    <div>
+      <div class="card dest"><button class="btn" id="bDest" data-t="bDest">Wybierz folder na kopię…</button><span><span data-t="destL">Kopia trafi do:</span> <span class="p" id="destTxt">—</span></span></div>
+
+      <div class="cat"><div class="ch"><input type="checkbox" id="cFiles" checked><label class="t" for="cFiles"><b data-t="cFilesT">Zdjęcia, filmy i pliki</b><p data-t="cFilesD">Aparat, zrzuty ekranu, pobrane, dokumenty, muzyka i nagrania.</p></label><span class="sz" id="szFiles">—</span></div>
+        <div class="body"><div id="fRows"></div>
+          <div class="opts"><label><input type="checkbox" id="oThumbs" checked><span data-t="oThumbs">pomiń miniatury (.thumbnails)</span></label><label><input type="checkbox" id="oTrash" checked><span data-t="oTrash">pomiń pliki z kosza</span></label></div></div></div>
+
+      <div class="cat"><div class="ch"><input type="checkbox" id="cCont" checked><label class="t" for="cCont"><b data-t="cContT">Kontakty</b><p data-t="cContD">Zapisane w telefonie i na kontach – do pliku <span class="mono">.vcf</span>, który otworzy każdy telefon, Gmail czy Outlook.</p></label><span class="sz" id="szCont">—</span></div></div>
+
+      <div class="cat"><div class="ch"><input type="checkbox" id="cApps" checked><label class="t" for="cApps"><b data-t="cAppsT">Aplikacje (pliki APK)</b><p data-t="cAppsD">Pliki instalacyjne pobranych aplikacji – żeby zainstalować je na nowym telefonie bez Sklepu Play.</p></label><span class="sz" id="szApps">—</span></div>
+        <div class="body"><p class="note" data-t="appsNote"><b>Bez danych aplikacji.</b> Kopiowane są same aplikacje – bez zalogowania, ustawień, historii i zapisanych postępów. Android nie pozwala ich odczytać bez roota. Po przywróceniu zaloguj się w aplikacjach ponownie (wiele z nich ma własną kopię w chmurze).</p>
+          <details><summary data-t="appsPick">Wybierz aplikacje</summary>
+            <div class="tools"><input type="search" id="aFilter" data-tp="aFilter" placeholder="Szukaj…"><button class="btn sm" id="aAll" data-t="all">Wszystkie</button><button class="btn sm" id="aNone" data-t="none">Żadne</button></div>
+            <div class="applist" id="aRows"></div></details></div></div>
+
+      <div class="cat"><div class="ch"><input type="checkbox" id="cWa" checked><label class="t" for="cWa"><b>WhatsApp</b><p data-t="cWaD">Lokalna kopia czatów (folder <span class="mono">Databases</span> i <span class="mono">Backups</span>) i opcjonalnie zdjęcia, filmy i notatki głosowe z czatów.</p></label><span class="sz" id="szWa">—</span></div>
+        <div class="body"><div id="waInfo"></div>
+          <div class="opts"><label><input type="checkbox" id="oWaMedia" checked><span data-t="oWaMedia">razem z multimediami z czatów (folder Media)</span></label></div></div></div>
+
+      <div class="go"><button class="btn pri" id="bBackup" disabled data-t="bBackup">Zrób kopię zapasową</button><button class="btn" id="bScan" disabled data-t="bScan">Sprawdź telefon ponownie</button><button class="btn" id="bStop1" hidden data-t="bStop">Zatrzymaj</button></div>
+      <div class="prog" id="prog1" hidden><div class="bar"><i></i></div><div class="ptxt"></div><div class="pcur"></div><div class="sum"></div></div>
+    </div>
+    <aside class="info"><p class="infoh" data-t="infoH3">Objaśnienia</p>
+      <p data-t="i3a">Wskaż folder na dysku komputera lub dysku zewnętrznym. Strona utworzy w nim podfolder z nazwą telefonu i zapisze w nim kopię oraz plik <span class="mono">backup.json</span> z opisem.</p>
+      <p data-t="i3b"><b>Kopia jest przyrostowa:</b> przy kolejnym uruchomieniu w tym samym folderze kopiowane są tylko nowe i zmienione pliki. Można też przerwać i wznowić później.</p>
+      <p data-t="i3c">WhatsApp: przed kopią otwórz na telefonie <b class="path">WhatsApp → Ustawienia → Czaty → Kopia zapasowa czatów</b> i stuknij <b>Utwórz kopię</b> – wtedy w kopii będą najnowsze wiadomości.</p>
+      <p data-t="i3d">Dane przesyłane są tylko między telefonem a Twoim komputerem – nic nie trafia do internetu.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section id="krok4"><div class="wrap">
+  <p class="kicker" data-t="k4">Krok 4 z 4</p>
+  <h2><span class="num">4</span><span data-t="h4">Przywróć na ten sam lub nowy telefon</span></h2>
+  <div class="sg">
+    <div>
+      <div class="card dest"><button class="btn" id="bSrc" data-t="bSrc">Wybierz folder z kopią…</button><span id="srcTxt" data-t="srcTxt">Najpierw połącz telefon, na który chcesz przywrócić dane (krok 2).</span></div>
+      <div id="rsBox" hidden>
+        <div class="cat"><div class="ch"><input type="checkbox" id="rFiles" checked><label class="t" for="rFiles"><b data-t="cFilesT">Zdjęcia, filmy i pliki</b><p data-t="rFilesD">Wracają do tych samych folderów, z oryginalną datą. Pliki, które już są w telefonie, są pomijane.</p></label><span class="sz" id="rszFiles">—</span></div><div class="body" id="rfRows"></div></div>
+        <div class="cat"><div class="ch"><input type="checkbox" id="rCont" checked><label class="t" for="rCont"><b data-t="cContT">Kontakty</b><p data-t="rContD">Plik .vcf trafi do folderu Pobrane, a na telefonie otworzy się import kontaktów – wybierz konto i potwierdź.</p></label><span class="sz" id="rszCont">—</span></div></div>
+        <div class="cat"><div class="ch"><input type="checkbox" id="rApps" checked><label class="t" for="rApps"><b data-t="cAppsT">Aplikacje (pliki APK)</b><p data-t="rAppsD">Instalowane jedna po drugiej. Aplikacje już zainstalowane są domyślnie pominięte. Bez danych aplikacji.</p></label><span class="sz" id="rszApps">—</span></div>
+          <div class="body"><details><summary data-t="appsPick">Wybierz aplikacje</summary>
+            <div class="tools"><input type="search" id="raFilter" data-tp="aFilter" placeholder="Szukaj…"><button class="btn sm" id="raAll" data-t="all">Wszystkie</button><button class="btn sm" id="raNone" data-t="none">Żadne</button></div>
+            <div class="applist" id="raRows"></div></details></div></div>
+        <div class="cat"><div class="ch"><input type="checkbox" id="rWa" checked><label class="t" for="rWa"><b>WhatsApp</b><p data-t="rWaD">Kopia czatów wraca do <span class="mono">Android/media/com.whatsapp</span>. Zrób to <b>zanim pierwszy raz otworzysz WhatsAppa</b> na nowym telefonie – potem zainstaluj go (albo otwórz), zweryfikuj ten sam numer i wybierz <b>Przywróć</b>.</p></label><span class="sz" id="rszWa">—</span></div><div class="body" id="rwaInfo"></div></div>
+        <div class="go"><button class="btn pri" id="bRestore" disabled data-t="bRestore">Przywróć zaznaczone</button><button class="btn" id="bStop2" hidden data-t="bStop">Zatrzymaj</button></div>
+        <div class="prog" id="prog2" hidden><div class="bar"><i></i></div><div class="ptxt"></div><div class="pcur"></div><div class="sum"></div></div>
+      </div>
+    </div>
+    <aside class="info"><p class="infoh" data-t="infoH4">Objaśnienia</p>
+      <p data-t="i4a">Odłącz stary telefon, podłącz nowy, połącz go w kroku 2 i wskaż folder z kopią (ten z plikiem <span class="mono">backup.json</span> albo folder nad nim).</p>
+      <p data-t="i4b">Aplikacje instalowane z kopii są oznaczone jako pochodzące ze Sklepu Play, więc później zaktualizują się normalnie. Jeśli nowy telefon ma inny procesor, część aplikacji może się nie zainstalować – wtedy pobierz je ze Sklepu Play.</p>
+      <p data-t="i4c">Kontakty: jeśli import nie otworzy się sam, otwórz na telefonie <b class="path">Kontakty → Ustawienia → Importuj</b> i wybierz plik <span class="mono">PhoneBackup_kontakty.vcf</span> z folderu Pobrane.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section id="krok5"><div class="wrap">
+  <h2><span class="num">!</span><span data-t="h5">Czego ta wersja nie skopiuje</span></h2>
+  <div class="card" style="margin-top:18px"><ul class="lim" data-t="lim">
+    <li><b>Hasła</b> – Android nie pozwala ich odczytać przez USB. Użyj synchronizacji Menedżera haseł Google (to samo konto na nowym telefonie) albo wyeksportuj je ręcznie: <b class="path">Ustawienia Google → Menedżer haseł → Ustawienia → Eksportuj hasła</b> (plik CSV – przechowuj go bezpiecznie i usuń po imporcie).</li>
+    <li><b>Dane aplikacji</b> (zalogowanie, ustawienia, postępy w grach) – bez roota niedostępne. Kopiowane są same aplikacje.</li>
+    <li><b>SMS-y i historia połączeń</b> – w przygotowaniu: będą wymagały małej aplikacji pomocniczej na telefonie. Na razie użyj kopii Google (<b class="path">Ustawienia → Google → Kopia zapasowa</b>).</li>
+    <li><b>WhatsApp z szyfrowaniem end-to-end</b> (pliki <span class="mono">.crypt15</span>) – kopia się przeniesie, ale przy przywracaniu WhatsApp zapyta o hasło lub 64-cyfrowy klucz. Bez niego czatów nie da się odczytać. Przywrócić można tylko na ten sam numer telefonu.</li>
+    <li><b>Dane w folderach <span class="mono">Android/data</span></b> innych aplikacji – nie są kopiowane.</li>
+  </ul></div>
+  <details class="brand"><summary data-t="logS">Dziennik operacji</summary><div><pre id="log"></pre></div></details>
+</div></section>
+
+<footer><div class="wrap"><span data-t="foot">Phone Backup by Paker. Darmowy, bez reklam, bez zbierania danych – wszystko dzieje się między przeglądarką a telefonem. Klucz ADB jest zapisany w tej przeglądarce (wspólny z Debloat Pro).</span> © 2026 jkusa87-art · <span data-t="lic">Licencja</span> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/jkusa87-art/phone-backup" data-t="src">Kod źródłowy</a> · <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro for Android by Paker</a></div></footer>
+
+<script>
+let lang='pl';try{lang=localStorage.getItem('paker.backup.lang')||((navigator.language||'').toLowerCase().startsWith('pl')?'pl':'en')}catch(e){}
+const tr=(pl,en)=>lang==='en'?en:pl;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmtB=n=>{if(!(n>0))return '0 B';const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return (i?n.toFixed(n<10?2:1):n).toString().replace('.',lang==='en'?'.':',')+' '+u[i]};
+const fmtN=n=>Number(n).toLocaleString(lang==='en'?'en-GB':'pl-PL');
+const fmtD=s=>s?new Date(s*1000).toLocaleString(lang==='en'?'en-GB':'pl-PL',{dateStyle:'medium',timeStyle:'short'}):'—';
+const fmtT=s=>{s=Math.round(s);if(s<60)return s+' s';const m=Math.floor(s/60);if(m<60)return m+' min';return Math.floor(m/60)+' h '+(m%60)+' min'};
+
+/* ===== EN dla stałych tekstów (PL jest w HTML) ===== */
+const EN={
+sub:'Back up an Android phone over USB debugging (ADB)',
+tag:'Photos, videos, files, contacts, apps and WhatsApp – straight to your computer’s disk, by cable, without the cloud and without installing anything. Restore to the same or a new phone.',
+n1:'1. USB debugging',n2:'2. Connect',n3:'3. Backup',n4:'4. Restore',n5:'5. What it can’t copy',
+k1:'Step 1 of 4',k2:'Step 2 of 4',k3:'Step 3 of 4',k4:'Step 4 of 4',
+h1:'Turn on USB debugging on the phone',
+gen:'<li>Open <b class="path">Settings → About phone</b>.</li><li>Tap the build / version number <b>7 times</b> until you see “You are now a developer”.</li><li>Go to <b class="path">Developer options</b> and turn on <b>USB debugging</b>.</li><li>Connect the phone with a data cable (not a charge-only one).</li>',
+bx:'<li><b class="path">Settings → About phone</b> → tap <b>MIUI version</b> 7× (HyperOS: <b>OS version</b>).</li><li><b class="path">Settings → Additional settings → Developer options</b> → <b>USB debugging</b>.</li><li>To <b>restore apps</b> also turn on <b>Install via USB</b> (MIUI requires a signed-in Mi account and a SIM card). It is not needed for the backup itself.</li>',
+bs:'<li><b class="path">Settings → About phone → Software information</b> → tap <b>Build number</b> 7×.</li><li><b class="path">Settings → Developer options</b> → <b>USB debugging</b>.</li><li>Turn off <b>Auto Blocker</b> (One UI 6+) while you work – it blocks commands over USB.</li>',
+boS:'Other brands',
+bo:'<li><b class="path">Settings → About phone</b> → tap <b>Build number</b> 7×.</li><li><b class="path">Settings → System → Developer options</b> (or <b class="path">Additional settings</b>) → <b>USB debugging</b>.</li>',
+infoH:'Notes',infoH2:'Notes',infoH3:'Notes',infoH4:'Notes',
+i1a:'USB debugging lets a computer read and write files on the phone and send it commands (ADB). The page works in Chrome, Edge or Opera on a computer – nothing to install.',
+i1b:'If this phone has already been connected to <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro</a> in this browser, it will not ask for permission again – both pages use the same ADB key.',
+h2:'Connect the phone',phS:'not connected',dModel:'Model',bConn:'Connect phone',bDisc:'Disconnect',
+i2a:'After clicking, pick the phone from the list. The phone will ask “Allow USB debugging?” – tick <b>Always allow</b> and tap <b>Allow</b>.',
+i2b:'If the page says the phone is busy, close other ADB programs (Android Studio, scrcpy, Debloat Pro Connector) or run <span class="mono">adb kill-server</span> in a command prompt.',
+i2c:'Once connected, the page checks what is on the phone: folders with photos and files, contacts, apps and WhatsApp. It only reads – nothing is changed.',
+h3:'Back up to disk',bDest:'Choose backup folder…',destL:'Backup goes to:',
+cFilesT:'Photos, videos and files',cFilesD:'Camera, screenshots, downloads, documents, music and recordings.',
+oThumbs:'skip thumbnails (.thumbnails)',oTrash:'skip files in the bin',
+cContT:'Contacts',cContD:'Stored on the phone and in accounts – to a <span class="mono">.vcf</span> file that any phone, Gmail or Outlook can open.',
+cAppsT:'Apps (APK files)',cAppsD:'Installation files of downloaded apps – to install them on a new phone without the Play Store.',
+appsNote:'<b>Without app data.</b> Only the apps themselves are copied – no sign-ins, settings, history or saved progress. Android does not allow reading them without root. After restoring, sign in to the apps again (many have their own cloud backup).',
+appsPick:'Choose apps',all:'All',none:'None',
+cWaD:'Local chat backup (<span class="mono">Databases</span> and <span class="mono">Backups</span> folders) and optionally photos, videos and voice notes from chats.',
+oWaMedia:'including chat media (Media folder)',
+bBackup:'Back up',bScan:'Check the phone again',bStop:'Stop',
+i3a:'Pick a folder on the computer’s disk or an external drive. The page creates a sub-folder named after the phone and saves the backup there together with a <span class="mono">backup.json</span> description.',
+i3b:'<b>The backup is incremental:</b> next time in the same folder only new and changed files are copied. You can also stop and resume later.',
+i3c:'WhatsApp: before the backup open <b class="path">WhatsApp → Settings → Chats → Chat backup</b> on the phone and tap <b>Back up</b> – then the backup contains the latest messages.',
+i3d:'Data goes only between the phone and your computer – nothing is sent to the internet.',
+h4:'Restore to the same or a new phone',bSrc:'Choose backup folder…',srcTxt:'First connect the phone you want to restore to (step 2).',
+rFilesD:'They go back to the same folders with the original date. Files already on the phone are skipped.',
+rContD:'The .vcf file goes to the Download folder and the phone opens the contact import – pick the account and confirm.',
+rAppsD:'Installed one by one. Apps already installed are skipped by default. Without app data.',
+rWaD:'The chat backup goes back to <span class="mono">Android/media/com.whatsapp</span>. Do it <b>before you open WhatsApp for the first time</b> on the new phone – then install (or open) it, verify the same number and choose <b>Restore</b>.',
+bRestore:'Restore selected',
+i4a:'Unplug the old phone, plug in the new one, connect it in step 2 and choose the backup folder (the one with <span class="mono">backup.json</span> or the folder above it).',
+i4b:'Apps installed from the backup are marked as coming from the Play Store, so they will update normally later. If the new phone has a different processor, some apps may fail to install – then get them from the Play Store.',
+i4c:'Contacts: if the import does not open by itself, open <b class="path">Contacts → Settings → Import</b> on the phone and pick <span class="mono">PhoneBackup_kontakty.vcf</span> from the Download folder.',
+h5:'What this version can’t copy',
+lim:'<li><b>Passwords</b> – Android does not allow reading them over USB. Use Google Password Manager sync (same account on the new phone) or export them manually: <b class="path">Google settings → Password Manager → Settings → Export passwords</b> (a CSV file – keep it safe and delete it after importing).</li><li><b>App data</b> (sign-ins, settings, game progress) – not accessible without root. Only the apps themselves are copied.</li><li><b>SMS and call log</b> – coming soon: they will need a small helper app on the phone. For now use Google backup (<b class="path">Settings → Google → Backup</b>).</li><li><b>WhatsApp with end-to-end encryption</b> (<span class="mono">.crypt15</span> files) – the backup is transferred, but when restoring WhatsApp asks for the password or 64-digit key. Without it the chats cannot be read. It can only be restored to the same phone number.</li><li><b>Data in other apps’ <span class="mono">Android/data</span> folders</b> – not copied.</li>',
+logS:'Operation log',
+foot:'Phone Backup by Paker. Free, no ads, no data collection – everything happens between the browser and the phone. The ADB key is stored in this browser (shared with Debloat Pro).',
+lic:'Licence',src:'Source code'
+};
+const PL={};document.querySelectorAll('[data-t]').forEach(e=>PL[e.dataset.t]=e.innerHTML);
+const PLP={};document.querySelectorAll('[data-tp]').forEach(e=>PLP[e.dataset.tp]=e.placeholder);
+const ENP={aFilter:'Search…'};
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;const v=lang==='en'?EN[k]:PL[k];if(v!=null)e.innerHTML=v});
+  document.querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=lang==='en'?ENP[e.dataset.tp]:PLP[e.dataset.tp]});
+  document.querySelectorAll('.lang button[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  setConn();renderSpec();renderScan();renderRestore();
+}
+document.querySelectorAll('.lang button[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('paker.backup.lang',lang)}catch(e){}applyLang()});
+
+const logLines=[];
+function log(t){logLines.push(t);$('log').textContent=logLines.join('\n');$('log').scrollTop=1e9}
+
+/* ===== ADB przez WebUSB (rdzeń z Debloat Pro, rozszerzony o strumienie dwukierunkowe) ===== */
+const C={CNXN:0x4e584e43,AUTH:0x48545541,OPEN:0x4e45504f,OKAY:0x59414b4f,CLSE:0x45534c43,WRTE:0x45545257};
+const te=new TextEncoder(),td=new TextDecoder();
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const toBig=b=>{let h='';for(const x of b)h+=x.toString(16).padStart(2,'0');return BigInt('0x'+(h||'0'))};
+const fromBig=(n,len)=>{const o=new Uint8Array(len);for(let i=len-1;i>=0;i--){o[i]=Number(n&255n);n>>=8n}return o};
+function modPow(b,e,m){let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return r}
+function modInv(a,m){let [g,x,ng,nx]=[a,1n,m,0n];while(ng){const q=g/ng;[g,ng]=[ng,g-q*ng];[x,nx]=[nx,x-q*nx]}return ((x%m)+m)%m}
+/* Ten sam klucz co Debloat Pro (ta sama domena) – telefony już autoryzowane nie pytają ponownie */
+async function getKey(){
+  let jwk=null;try{jwk=JSON.parse(localStorage.getItem('paker.debloat.adbkey')||localStorage.getItem('odmulacz.adbkey'))}catch(e){}
+  if(!jwk){const k=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-1'},true,['sign','verify']);
+    jwk=await crypto.subtle.exportKey('jwk',k.privateKey);try{localStorage.setItem('paker.debloat.adbkey',JSON.stringify(jwk))}catch(e){}}
+  return {n:toBig(b64u(jwk.n)),d:toBig(b64u(jwk.d))};
+}
+function adbSign(key,token){
+  const pre=[0x30,0x21,0x30,0x09,0x06,0x05,0x2b,0x0e,0x03,0x02,0x1a,0x05,0x00,0x04,0x14];
+  const em=new Uint8Array(256);em[1]=1;const tl=pre.length+token.length;
+  em.fill(0xff,2,256-tl-1);em[256-tl-1]=0;em.set(pre,256-tl);em.set(token,256-token.length);
+  return fromBig(modPow(toBig(em),key.d,key.n),256);
+}
+function adbPubKey(key){
+  const n=key.n,M=1n<<32n,buf=new DataView(new ArrayBuffer(524));
+  buf.setUint32(0,64,true);buf.setUint32(4,Number((M-modInv(n%M,M))%M),true);
+  const rr=(1n<<4096n)%n;
+  for(let i=0;i<64;i++){buf.setUint32(8+i*4,Number((n>>BigInt(32*i))&0xffffffffn),true);buf.setUint32(264+i*4,Number((rr>>BigInt(32*i))&0xffffffffn),true)}
+  buf.setUint32(520,65537,true);
+  let s='';for(const x of new Uint8Array(buf.buffer))s+=String.fromCharCode(x);
+  return te.encode(btoa(s)+' paker@browser\0');
+}
+const HIGH=8<<20,LOW=2<<20; /* bufor odbioru: powyżej 8 MB wstrzymujemy telefon, aż zapis na dysk nadgoni */
+class Stream{
+  constructor(adb,id){this.adb=adb;this.id=id;this.remote=0;this.chunks=[];this.off=0;this.buffered=0;this.closed=false;this.wait=null;this.ack=null;this.deferAck=false;this.err=null;this.noBp=false}
+  push(d){if(this.closedLocal)return;this.chunks.push(d);this.buffered+=d.length;
+    if(this.noBp||this.buffered<HIGH)this.adb.send(C.OKAY,this.id,this.remote).catch(()=>{});else this.deferAck=true;this._wake()}
+  _wake(){if(this.wait){const w=this.wait;this.wait=null;w()}}
+  onClose(){this.closed=true;if(this.openRej){this.openRej(new Error('closed'));this.openRej=null}if(this.ack){this.ack.rej(new Error(tr('Telefon zamknął połączenie','The phone closed the stream')));this.ack=null}this._wake()}
+  fail(e){this.err=e;this.closed=true;if(this.openRej){this.openRej(e);this.openRej=null}if(this.ack){this.ack.rej(e);this.ack=null}this._wake()}
+  async readExact(n){
+    while(this.buffered<n){if(this.err)throw this.err;if(this.closed)throw new Error(tr('Telefon zamknął połączenie','The phone closed the stream'));await new Promise(r=>this.wait=r)}
+    const out=new Uint8Array(n);let o=0;
+    while(o<n){const c=this.chunks[0],take=Math.min(c.length-this.off,n-o);out.set(c.subarray(this.off,this.off+take),o);o+=take;this.off+=take;if(this.off===c.length){this.chunks.shift();this.off=0}}
+    this.buffered-=n;
+    if(this.deferAck&&this.buffered<LOW&&!this.closed){this.deferAck=false;this.adb.send(C.OKAY,this.id,this.remote).catch(()=>{})}
+    return out;
+  }
+  async readAll(){
+    while(!this.closed)await new Promise(r=>this.wait=r);
+    if(this.err)throw this.err;
+    const out=new Uint8Array(this.buffered);let o=0;
+    for(let i=0;i<this.chunks.length;i++){const c=i===0?this.chunks[0].subarray(this.off):this.chunks[i];out.set(c,o);o+=c.length}
+    this.chunks=[];this.off=0;this.buffered=0;return out;
+  }
+  async write(data){
+    const max=this.adb.max;
+    for(let o=0;o<data.length;o+=max){
+      if(this.err)throw this.err;if(this.closed)throw new Error(tr('Telefon zamknął połączenie','The phone closed the stream'));
+      const p=new Promise((res,rej)=>this.ack={res,rej});
+      await this.adb.send(C.WRTE,this.id,this.remote,data.subarray(o,o+max));
+      await p;
+    }
+  }
+  async close(){if(this.closed)return;this.closedLocal=true;this.closed=true;try{await this.adb.send(C.CLSE,this.id,this.remote)}catch(e){}this._wake()}
+}
+class Adb{
+  constructor(dev){this.dev=dev;this.streams=new Map();this.next=1;this.q=Promise.resolve();this.alive=false;this.features=new Set()}
+  async open(onStatus){
+    const d=this.dev;await d.open();if(!d.configuration)await d.selectConfiguration(1);
+    let found=null;
+    for(const itf of d.configuration.interfaces)for(const alt of itf.alternates)
+      if(alt.interfaceClass===255&&alt.interfaceSubclass===66&&alt.interfaceProtocol===1)found={itf,alt};
+    if(!found)throw new Error(tr('Nie znaleziono interfejsu ADB – czy debugowanie USB jest włączone?','ADB interface not found – is USB debugging enabled?'));
+    try{await d.claimInterface(found.itf.interfaceNumber)}catch(e){throw new Error('BUSY')}
+    if(found.itf.alternates.length>1)await d.selectAlternateInterface(found.itf.interfaceNumber,found.alt.alternateSetting);
+    this.inEp=found.alt.endpoints.find(e=>e.direction==='in'&&e.type==='bulk').endpointNumber;
+    this.outEp=found.alt.endpoints.find(e=>e.direction==='out'&&e.type==='bulk').endpointNumber;
+    const key=await getKey();let signed=false;
+    await this.send(C.CNXN,0x01000001,256*1024,te.encode('host::features=stat_v2,ls_v2,fixed_push_mkdir\0'));
+    for(;;){
+      const m=await this.read();
+      if(m.cmd===C.AUTH&&m.a0===1){
+        if(!signed){signed=true;await this.send(C.AUTH,2,0,adbSign(key,m.data))}
+        else{onStatus(tr('Potwierdź na telefonie: „Zezwolić na debugowanie USB?” – zaznacz „Zawsze zezwalaj” i stuknij Zezwól.','Confirm on the phone: “Allow USB debugging?” – tick “Always allow” and tap Allow.'));await this.send(C.AUTH,3,0,adbPubKey(key))}
+      }else if(m.cmd===C.CNXN){this.banner=td.decode(m.data);this.max=Math.min(m.a1,256*1024);
+        ((this.banner.match(/features=([^;\0]*)/)||[])[1]||'').split(',').forEach(f=>f&&this.features.add(f));break}
+    }
+    this.alive=true;this.loop();
+  }
+  prop(k){return (this.banner.match(new RegExp(k.replace(/\./g,'\\.')+'=([^;\0]*)'))||[])[1]||''}
+  send(cmd,a0,a1,data=new Uint8Array(0)){
+    const h=new DataView(new ArrayBuffer(24));let sum=0;for(let i=0;i<data.length;i++)sum+=data[i];
+    [cmd,a0,a1,data.length,sum>>>0,(cmd^0xffffffff)>>>0].forEach((v,i)=>h.setUint32(i*4,v>>>0,true));
+    this.q=this.q.then(async()=>{await this.dev.transferOut(this.outEp,h.buffer);if(data.length)await this.dev.transferOut(this.outEp,data)});
+    return this.q;
+  }
+  async read(){
+    const r=await this.dev.transferIn(this.inEp,24);const v=r.data;
+    if(!v||v.byteLength<24)throw new Error(tr('Błąd odczytu USB','USB read error'));
+    const m={cmd:v.getUint32(0,true),a0:v.getUint32(4,true),a1:v.getUint32(8,true),len:v.getUint32(12,true)};
+    m.data=new Uint8Array(0);
+    if(m.len){const parts=[];let got=0;while(got<m.len){const p=await this.dev.transferIn(this.inEp,m.len-got);const u=new Uint8Array(p.data.buffer,p.data.byteOffset,p.data.byteLength);parts.push(u);got+=u.length;if(!u.length)break}
+      if(parts.length===1)m.data=parts[0];else{m.data=new Uint8Array(got);let o=0;for(const p of parts){m.data.set(p,o);o+=p.length}}}
+    return m;
+  }
+  async loop(){
+    try{for(;this.alive;){const m=await this.read();const s=this.streams.get(m.a1);if(!s)continue;
+      if(m.cmd===C.OKAY){if(!s.remote){s.remote=m.a0;s.openRej=null;s.onOpen()}else if(s.ack){const a=s.ack;s.ack=null;a.res()}}
+      else if(m.cmd===C.WRTE){s.push(m.data)}
+      else if(m.cmd===C.CLSE){if(s.remote&&!s.closedLocal)await this.send(C.CLSE,m.a1,s.remote);this.streams.delete(m.a1);s.onClose()}}}
+    catch(e){if(this.alive){this.alive=false;for(const s of this.streams.values())s.fail(e);onLost(e)}}
+  }
+  openStream(service){
+    const id=this.next++,s=new Stream(this,id);this.streams.set(id,s);
+    return new Promise((res,rej)=>{s.onOpen=()=>res(s);s.openRej=rej;this.send(C.OPEN,id,0,te.encode(service+'\0')).catch(rej)});
+  }
+  async run(service){const s=await this.openStream(service);s.noBp=true;return td.decode(await s.readAll())}
+  async shell(cmd){return (await this.run('shell:'+cmd)).replace(/\r+\n/g,'\n')}
+  async close(){this.alive=false;try{await this.dev.close()}catch(e){}}
+}
+
+/* ===== Protokół ADB SYNC (sync:) – LIST/LIS2, STAT/STA2, RECV, SEND ===== */
+const S_IFMT=0xF000,S_IFDIR=0x4000,S_IFREG=0x8000,DATA_MAX=64*1024;
+class Cancelled extends Error{constructor(){super('cancelled');this.cancelled=true}}
+class Sync{
+  constructor(adb){this.adb=adb;this.v2=adb.features.has('ls_v2');this.st2=adb.features.has('stat_v2')}
+  async start(){this.s=await this.adb.openStream('sync:');return this}
+  get dead(){return !this.s||this.s.closed}
+  req(id,payload){const p=typeof payload==='string'?te.encode(payload):payload;
+    const b=new Uint8Array(8+p.length);b.set(te.encode(id));new DataView(b.buffer).setUint32(4,p.length,true);b.set(p,8);return this.s.write(b)}
+  async hdr(){const b=await this.s.readExact(8);return {id:td.decode(b.subarray(0,4)),n:new DataView(b.buffer,b.byteOffset,8).getUint32(4,true)}}
+  async failMsg(n){return td.decode(await this.s.readExact(n))}
+  async list(path){
+    const out=[];
+    if(this.v2){await this.req('LIS2',path);
+      for(;;){const h=await this.s.readExact(76),dv=new DataView(h.buffer,h.byteOffset,76),id=td.decode(h.subarray(0,4));
+        if(id==='DONE')break;if(id!=='DNT2')throw new Error('LIS2 '+id);
+        const nl=dv.getUint32(72,true),name=td.decode(await this.s.readExact(nl));
+        if(dv.getUint32(4,true))continue;
+        out.push({name,mode:dv.getUint32(24,true),size:Number(dv.getBigUint64(40,true)),mtime:Number(dv.getBigInt64(56,true))})}
+    }else{await this.req('LIST',path);
+      for(;;){const h=await this.s.readExact(20),dv=new DataView(h.buffer,h.byteOffset,20),id=td.decode(h.subarray(0,4));
+        if(id==='DONE')break;if(id!=='DENT')throw new Error('LIST '+id);
+        const nl=dv.getUint32(16,true),name=td.decode(await this.s.readExact(nl));
+        out.push({name,mode:dv.getUint32(4,true),size:dv.getUint32(8,true),mtime:dv.getUint32(12,true)})}}
+    return out.filter(e=>e.name!=='.'&&e.name!=='..');
+  }
+  async stat(path){
+    if(this.st2){await this.req('STA2',path);const h=await this.s.readExact(72),dv=new DataView(h.buffer,h.byteOffset,72);
+      if(dv.getUint32(4,true))return null;return {mode:dv.getUint32(24,true),size:Number(dv.getBigUint64(40,true)),mtime:Number(dv.getBigInt64(56,true))}}
+    await this.req('STAT',path);const h=await this.s.readExact(16),dv=new DataView(h.buffer,h.byteOffset,16);
+    const mode=dv.getUint32(4,true);return mode?{mode,size:dv.getUint32(8,true),mtime:dv.getUint32(12,true)}:null;
+  }
+  /* RECV: onData(Uint8Array) wywoływane dla kolejnych porcji */
+  async recv(path,onData){
+    await this.req('RECV',path);
+    for(;;){const h=await this.hdr();
+      if(h.id==='DATA'){const d=await this.s.readExact(h.n);await onData(d)}
+      else if(h.id==='DONE')return;
+      else if(h.id==='FAIL')throw new Error(await this.failMsg(h.n));
+      else throw new Error('RECV '+h.id)}
+  }
+  /* SEND: blob (File) → ścieżka w telefonie, z zachowaniem daty modyfikacji */
+  async send(path,blob,mtime,onProg,isCancelled){
+    await this.req('SEND',path+','+0o100644);
+    const PACK=Math.max(1,Math.floor(this.adb.max/(DATA_MAX+8)));
+    for(let o=0;o<blob.size;){
+      if(isCancelled&&isCancelled())throw new Cancelled();
+      const slice=new Uint8Array(await blob.slice(o,o+DATA_MAX*PACK).arrayBuffer());
+      const n=Math.ceil(slice.length/DATA_MAX),buf=new Uint8Array(slice.length+8*n),dv=new DataView(buf.buffer);let w=0;
+      for(let i=0;i<n;i++){const part=slice.subarray(i*DATA_MAX,(i+1)*DATA_MAX);buf.set(te.encode('DATA'),w);dv.setUint32(w+4,part.length,true);buf.set(part,w+8);w+=8+part.length}
+      await this.s.write(buf);o+=slice.length;if(onProg)onProg(slice.length);
+    }
+    const done=new Uint8Array(8);done.set(te.encode('DONE'));new DataView(done.buffer).setUint32(4,Math.max(0,Math.floor(mtime||Date.now()/1000))>>>0,true);
+    await this.s.write(done);
+    const h=await this.hdr();
+    if(h.id==='OKAY')return;
+    if(h.id==='FAIL')throw new Error(await this.failMsg(h.n));
+    throw new Error('SEND '+h.id);
+  }
+  async close(){try{if(!this.dead){await this.req('QUIT','')}}catch(e){}try{await this.s.close()}catch(e){}}
+}
+let syncObj=null;
+async function getSync(){if(!syncObj||syncObj.dead||syncObj.adb!==adb){syncObj=await new Sync(adb).start()}return syncObj}
+async function resetSync(){const s=syncObj;syncObj=null;if(s)try{await s.s.close()}catch(e){}}
+
+/* przejście drzewa katalogów w telefonie */
+async function walk(root,opt,onFile){
+  const stack=[root];
+  while(stack.length){
+    const d=stack.pop();let ents;
+    try{ents=await (await getSync()).list(d)}catch(e){if(!adb)throw e;await resetSync();continue}
+    for(const e of ents){const p=d+'/'+e.name,t=e.mode&S_IFMT;
+      if(t===S_IFDIR){if(opt&&opt.skipDir&&opt.skipDir(e.name,p))continue;stack.push(p)}
+      else if(t===S_IFREG){if(opt&&opt.skipFile&&opt.skipFile(e.name,p))continue;onFile({path:p,size:e.size,mtime:e.mtime})}}
+  }
+}
+
+/* ===== Pliki na dysku (File System Access API) ===== */
+const BAD=/[<>:"\\|?*\x00-\x1f]/g;
+function safeName(n){let s=n.replace(BAD,'_').replace(/[. ]+$/,m=>'_'.repeat(m.length));if(/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s))s='_'+s;return s||'_'}
+const safeRel=rel=>rel.split('/').filter(Boolean).map(safeName).join('/');
+class LocalDir{
+  constructor(h){this.h=h;this.cache=new Map([['',h]])}
+  async dir(rel,create){if(this.cache.has(rel))return this.cache.get(rel);const i=rel.lastIndexOf('/');
+    const parent=await this.dir(i<0?'':rel.slice(0,i),create),h=await parent.getDirectoryHandle(rel.slice(i+1),{create:!!create});this.cache.set(rel,h);return h}
+  async file(rel,create){const i=rel.lastIndexOf('/'),d=await this.dir(i<0?'':rel.slice(0,i),create);return d.getFileHandle(rel.slice(i+1),{create:!!create})}
+  async size(rel){try{return (await (await this.file(rel,false)).getFile()).size}catch(e){return -1}}
+  async get(rel){return (await this.file(rel,false)).getFile()}
+  async writeText(rel,txt){const w=await (await this.file(rel,true)).createWritable();await w.write(txt);await w.close()}
+  async readJson(rel){try{return JSON.parse(await (await this.get(rel)).text())}catch(e){return null}}
+}
+async function ensurePerm(h,mode){try{if((await h.queryPermission({mode}))==='granted')return true;return (await h.requestPermission({mode}))==='granted'}catch(e){return true}}
+
+/* ===== Co kopiujemy ===== */
+const SD='/sdcard';
+const FOLDERS=[['DCIM','Aparat (DCIM)','Camera (DCIM)'],['Pictures','Obrazy i zrzuty ekranu','Pictures and screenshots'],['Movies','Filmy','Movies'],['Download','Pobrane','Downloads'],['Documents','Dokumenty','Documents'],['Music','Muzyka','Music'],['Recordings','Nagrania','Recordings'],['MIUI/sound_recorder','Nagrania MIUI (dyktafon i rozmowy)','MIUI recordings (recorder and calls)'],['Sounds','Dźwięki i nagrania (starsze telefony)','Sounds and recordings (older phones)'],['Ringtones','Dzwonki','Ringtones']];
+const WA=[['com.whatsapp',SD+'/Android/media/com.whatsapp/WhatsApp'],['com.whatsapp',SD+'/WhatsApp'],['com.whatsapp.w4b',SD+'/Android/media/com.whatsapp.w4b/WhatsApp Business'],['com.whatsapp.w4b',SD+'/WhatsApp Business']];
+const WA_PARTS=['Databases','Backups'];
+const waBase=root=>root.slice(root.lastIndexOf('/')+1);
+/* stare położenie (/sdcard/WhatsApp) wraca do nowego (Android/media) */
+function waTarget(devPath){
+  for(const [pkg,old] of [['com.whatsapp.w4b',SD+'/WhatsApp Business'],['com.whatsapp',SD+'/WhatsApp']])
+    if(devPath.startsWith(old+'/'))return SD+'/Android/media/'+pkg+'/'+waBase(old)+devPath.slice(old.length);
+  return devPath;
+}
+const fileOpts=()=>({skipDir:n=>$('oThumbs').checked&&n==='.thumbnails',skipFile:n=>$('oTrash').checked&&/^\.(trashed|pending)-/.test(n)});
+
+/* ===== Stan ===== */
+let adb=null,busy=false,connState='off',dev={},scan=null,scanning=false,cancelReq=false;
+let bk={root:null,dir:null,name:''},rs={dir:null,meta:null,name:'',installed:new Set()};
+const aSel=new Set(),raSel=new Set();
+
+function chipText(){return {on:tr('Połączono','Connected')+(dev.model?': '+dev.model:''),busy:tr('Łączenie…','Connecting…'),lost:tr('Rozłączono','Disconnected'),off:tr('Niepołączony','Not connected'),work:tr('Pracuję…','Working…')}[connState]}
+function setConn(st){if(st)connState=st;const on=!!adb;$('chip').classList.toggle('on',on);$('chipTxt').textContent=chipText();
+  $('bConn').hidden=on;$('bDisc').hidden=!on;$('bConn').disabled=busy;$('bDisc').disabled=busy;
+  $('bBackup').disabled=!on||busy||scanning||!scan;$('bScan').disabled=!on||busy||scanning;
+  $('bRestore').disabled=!on||busy||!rs.meta;$('bDest').disabled=busy;$('bSrc').disabled=busy;
+  $('phB').textContent=on?'✓':'ADB';$('phS').textContent=on?(dev.model||''):tr('niepołączony','not connected')}
+function renderSpec(){
+  const rows=adb?[[tr('Model','Model'),(dev.brand?dev.brand+' ':'')+dev.model+(dev.device?' („'+dev.device+'”)':'')],['Android',dev.android+(dev.sdk?' (API '+dev.sdk+')':'')],[tr('Numer seryjny','Serial number'),dev.serial||'—'],[tr('Pamięć','Storage'),dev.free!=null?tr('wolne ','free ')+fmtB(dev.free)+tr(' z ',' of ')+fmtB(dev.total):'—']]:[[tr('Model','Model'),'—']];
+  $('spec').innerHTML=rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join('');
+}
+function onLost(e){adb=null;syncObj=null;scanning=false;setConn('lost');renderSpec();$('connMsg').textContent=tr('Połączenie z telefonem zostało przerwane','Connection to the phone was lost')+' ('+(e&&e.message||'')+').';log('! '+$('connMsg').textContent)}
+
+async function connect(){
+  if(!navigator.usb){$('connMsg').innerHTML='<span class="err">'+tr('Ta przeglądarka nie obsługuje WebUSB. Otwórz tę stronę w Chrome, Edge lub Operze na komputerze.','This browser does not support WebUSB. Open this page in Chrome, Edge or Opera on a computer.')+'</span>';return}
+  let d;try{d=await navigator.usb.requestDevice({filters:[{classCode:255,subclassCode:66,protocolCode:1}]})}catch(e){$('connMsg').textContent=tr('Nie wybrano urządzenia. Jeśli lista była pusta: sprawdź kabel i czy debugowanie USB jest włączone.','No device selected. If the list was empty: check the cable and that USB debugging is on.');return}
+  busy=true;setConn('busy');$('connMsg').textContent=tr('Łączenie… jeśli telefon jest zablokowany, odblokuj go.','Connecting… unlock the phone if it is locked.');
+  const a=new Adb(d);
+  try{await a.open(t=>{$('connMsg').textContent=t})}
+  catch(e){busy=false;await a.close();setConn('off');
+    $('connMsg').innerHTML='<span class="err">'+(e.message==='BUSY'?tr('Telefon jest zajęty przez inny program – najczęściej serwer ADB (adb.exe). Zamknij go: naciśnij <b>Win+R</b>, wpisz <span class="mono">cmd</span> i uruchom <span class="mono">taskkill /IM adb.exe /F</span>, potem odłącz i podłącz kabel.','The phone is busy with another program – usually the ADB server (adb.exe). Close it: press <b>Win+R</b>, type <span class="mono">cmd</span> and run <span class="mono">taskkill /IM adb.exe /F</span>, then replug the cable.'):esc(e.message||e))+'</span>';return}
+  adb=a;
+  dev={model:a.prop('ro.product.model'),device:a.prop('ro.product.device'),serial:d.serialNumber||''};
+  try{const r=(await a.shell('getprop ro.product.brand;getprop ro.build.version.release;getprop ro.build.version.sdk;df -k /sdcard 2>/dev/null|tail -n 1')).split('\n');
+    dev.brand=(r[0]||'').trim();dev.android=(r[1]||'').trim();dev.sdk=(r[2]||'').trim();
+    const df=(r[3]||'').trim().split(/\s+/);if(df.length>=4&&/^\d+$/.test(df[1])){dev.total=+df[1]*1024;dev.free=+df[3]*1024}}catch(e){}
+  busy=false;setConn('on');renderSpec();$('connMsg').textContent=tr('Połączono. Sprawdzam zawartość telefonu…','Connected. Checking what is on the phone…');
+  log(tr('Połączono: ','Connected: ')+dev.model+' ('+dev.serial+'), Android '+dev.android+(a.features.has('ls_v2')?'':' [sync v1]'));
+  if(rs.dir)loadRestoreTargets();
+  scanAll();
+}
+async function disconnect(){await resetSync();if(adb){const a=adb;adb=null;await a.close()}scan=null;setConn('off');renderSpec();renderScan();$('connMsg').textContent=''}
+navigator.usb&&navigator.usb.addEventListener('disconnect',e=>{if(adb&&e.device===adb.dev){adb.alive=false;onLost(new Error(tr('kabel odłączony','cable unplugged')))}});
+
+/* ===== Skan telefonu ===== */
+async function scanAll(){
+  if(!adb||scanning)return;scanning=true;setConn();
+  scan={folders:{},contacts:null,apps:null,wa:null};renderScan();
+  try{
+    await scanApps();renderScan();
+    await scanContacts();renderScan();
+    await scanWa();renderScan();
+    for(const [k] of FOLDERS){const f={files:[],size:0,done:false};scan.folders[k]=f;renderScan();
+      let t=0;await walk(SD+'/'+k,fileOpts(),x=>{f.files.push(x);f.size+=x.size;if(performance.now()-t>400){t=performance.now();renderScan()}});f.done=true;renderScan()}
+    $('connMsg').textContent=tr('Połączono. Zaznacz, co skopiować, i przejdź do kroku 3.','Connected. Choose what to copy and go to step 3.');
+  }catch(e){if(adb)log('! '+tr('Skan: ','Scan: ')+(e.message||e))}
+  scanning=false;setConn();renderScan();
+}
+async function scanApps(){
+  const out=await adb.shell('for p in $(pm list packages -3 | cut -d: -f2); do echo "@$p"; pm path "$p" | while read l; do f="${l#package:}"; echo "$f|$(stat -c %s "$f" 2>/dev/null)"; done; done');
+  let vc={};try{const v=await adb.shell('pm list packages -3 --show-versioncode');for(const m of v.matchAll(/package:(\S+) versionCode:(\d+)/g))vc[m[1]]=m[2]}catch(e){}
+  const apps=[];let cur=null;
+  for(const l of out.split('\n')){if(l.startsWith('@')){cur={pkg:l.slice(1).trim(),files:[],size:0,vc:vc[l.slice(1).trim()]||''};apps.push(cur)}
+    else if(cur&&l.includes('|')&&l.startsWith('/')){const [p,s]=l.split('|');cur.files.push({path:p.trim(),size:+s||0,name:p.trim().split('/').pop()});cur.size+=+s||0}}
+  scan.apps=apps.filter(a=>a.files.length).sort((a,b)=>a.pkg.localeCompare(b.pkg));
+  aSel.clear();scan.apps.forEach(a=>aSel.add(a.pkg));
+}
+async function scanContacts(){
+  try{const out=await adb.shell('content query --uri content://com.android.contacts/contacts --projection _id');
+    scan.contacts=(out.match(/^Row: /gm)||[]).length;if(!scan.contacts&&/Exception|Error|denied/i.test(out))throw new Error(out.trim().split('\n')[0])}
+  catch(e){scan.contacts=-1;scan.contactsErr=e.message||String(e)}
+}
+async function scanWa(){
+  const res=[];
+  for(const [pkg,root] of WA){
+    const st=await (await getSync()).stat(root).catch(()=>null);if(!st||(st.mode&S_IFMT)!==S_IFDIR)continue;
+    const w={pkg,root,files:[],size:0,media:[],mediaSize:0,latest:null};
+    for(const part of [...WA_PARTS,'Media'])await walk(root+'/'+part,{skipDir:n=>n==='.Statuses'||n==='.trash'},x=>{
+      if(part==='Media'){w.media.push(x);w.mediaSize+=x.size}else{w.files.push(x);w.size+=x.size}
+      if(part==='Databases'&&/\/msgstore\.db\.crypt\d+$/.test(x.path)&&(!w.latest||x.mtime>w.latest.mtime))w.latest=x});
+    if(w.files.length||w.media.length)res.push(w);
+  }
+  scan.wa=res;
+}
+
+function selFolders(){return FOLDERS.map(f=>f[0]).filter(k=>fSelState[k]!==false)}
+const fSelState={};
+function renderScan(){
+  const wait='<span class="c">'+tr('sprawdzam…','checking…')+'</span>';
+  if(!scan){$('fRows').innerHTML='<p class="lead">'+tr('Połącz telefon, żeby zobaczyć zawartość.','Connect the phone to see its contents.')+'</p>';['szFiles','szCont','szApps','szWa'].forEach(i=>$(i).textContent='—');$('aRows').innerHTML='';$('waInfo').innerHTML='';return}
+  /* foldery */
+  let tot=0,cnt=0;
+  $('fRows').innerHTML=FOLDERS.map(([k,pl,en])=>{const f=scan.folders[k];const on=fSelState[k]!==false;
+    if(f&&on){tot+=f.size;cnt+=f.files.length}
+    const empty=f&&f.done&&!f.files.length;
+    return '<label class="row"'+(empty?' style="opacity:.55"':'')+'><input type="checkbox" data-f="'+esc(k)+'"'+(on?' checked':'')+'><span>'+esc(tr(pl,en))+' <span class="mono" style="color:var(--mute)">'+esc(k)+'</span></span>'+
+      (f?'<span class="c">'+fmtN(f.files.length)+tr(' plików',' files')+(f.done?'':'…')+'</span><span class="s">'+fmtB(f.size)+'</span>':'<span class="c"></span>'+wait)+'</label>'}).join('');
+  $('fRows').querySelectorAll('input[data-f]').forEach(c=>c.onchange=()=>{fSelState[c.dataset.f]=c.checked;renderScan()});
+  $('szFiles').textContent=fmtB(tot)+' · '+fmtN(cnt);
+  /* kontakty */
+  $('szCont').innerHTML=scan.contacts==null?wait:scan.contacts<0?'<span class="err">'+tr('brak dostępu','no access')+'</span>':fmtN(scan.contacts);
+  /* aplikacje */
+  if(scan.apps==null){$('szApps').innerHTML=wait}else{
+    const sel=scan.apps.filter(a=>aSel.has(a.pkg));$('szApps').textContent=fmtB(sel.reduce((s,a)=>s+a.size,0))+' · '+sel.length+'/'+scan.apps.length;
+    renderAppRows('aRows',scan.apps,aSel,$('aFilter').value,a=>(a.vc?'v'+a.vc:''),a=>fmtB(a.size))}
+  /* WhatsApp */
+  if(scan.wa==null){$('szWa').innerHTML=wait;$('waInfo').innerHTML=''}
+  else if(!scan.wa.length){$('szWa').textContent=tr('brak','none');$('waInfo').innerHTML='<p class="lead" style="margin:0">'+tr('Nie znaleziono folderu WhatsAppa w pamięci telefonu.','No WhatsApp folder found in the phone storage.')+'</p>'}
+  else{const m=$('oWaMedia').checked;$('szWa').textContent=fmtB(scan.wa.reduce((s,w)=>s+w.size+(m?w.mediaSize:0),0));
+    const now=Date.now()/1000;
+    $('waInfo').innerHTML=scan.wa.map(w=>{const L=w.latest,old=L&&now-L.mtime>86400,e2e=L&&/crypt15$/.test(L.path);
+      return '<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span><b>'+(w.pkg==='com.whatsapp'?'WhatsApp':'WhatsApp Business')+'</b> <span class="mono" style="color:var(--mute)">'+esc(w.root.replace(SD,'').slice(1))+'</span><br>'+
+        (L?tr('Ostatnia kopia czatów: ','Latest chat backup: ')+'<b>'+fmtD(L.mtime)+'</b> <span class="mono">('+esc(L.path.split('/').pop())+')</span>'+(old?'<br><span class="wrn">'+tr('Kopia ma ponad dobę – zrób świeżą w WhatsAppie (Ustawienia → Czaty → Kopia zapasowa czatów → Utwórz kopię) i kliknij „Sprawdź telefon ponownie”.','The backup is over a day old – make a fresh one in WhatsApp (Settings → Chats → Chat backup → Back up) and click “Check the phone again”.')+'</span>':'')+(e2e?'<br><span class="wrn">'+tr('Kopia zaszyfrowana end-to-end – przy przywracaniu będzie potrzebne hasło lub 64-cyfrowy klucz.','End-to-end encrypted backup – the password or 64-digit key will be needed to restore.')+'</span>':'')
+          :'<span class="wrn">'+tr('Brak pliku msgstore – w WhatsAppie zrób kopię lokalną (Ustawienia → Czaty → Kopia zapasowa czatów → Utwórz kopię).','No msgstore file – make a local backup in WhatsApp (Settings → Chats → Chat backup → Back up).')+'</span>')+
+        '</span><span class="s">'+fmtB(w.size)+'<br><span class="c" style="font-weight:400">+ Media '+fmtB(w.mediaSize)+'</span></span></div>'}).join('')}
+  setConn();
+}
+function renderAppRows(boxId,apps,set,filter,meta,right){
+  const f=(filter||'').toLowerCase();
+  $(boxId).innerHTML=apps.filter(a=>!f||a.pkg.toLowerCase().includes(f)).map(a=>'<label class="row"><input type="checkbox" data-a="'+esc(a.pkg)+'"'+(set.has(a.pkg)?' checked':'')+'><span class="mono">'+esc(a.pkg)+'</span><span class="c">'+meta(a)+'</span><span class="s">'+right(a)+'</span></label>').join('')||'<p class="lead">—</p>';
+  $(boxId).querySelectorAll('input[data-a]').forEach(c=>c.onchange=()=>{c.checked?set.add(c.dataset.a):set.delete(c.dataset.a);boxId==='aRows'?renderScan():renderRestore()});
+}
+$('aFilter').oninput=()=>renderScan();
+$('aAll').onclick=()=>{(scan&&scan.apps||[]).forEach(a=>aSel.add(a.pkg));renderScan()};
+$('aNone').onclick=()=>{aSel.clear();renderScan()};
+$('oWaMedia').onchange=()=>renderScan();
+['oThumbs','oTrash'].forEach(i=>$(i).onchange=()=>{if(adb&&!busy){log(tr('Zmieniono filtr – ponowny skan.','Filter changed – rescanning.'));scanAll()}});
+
+/* ===== Postęp ===== */
+class Prog{
+  constructor(id){this.el=$(id)}
+  start(tb,tn){Object.assign(this,{tb,tn,b:0,n:0,skip:0,skipB:0,err:0,cur:'',t0:performance.now(),last:0});this.el.hidden=false;this.el.querySelector('.sum').innerHTML='';this.draw(true)}
+  add(b){this.b+=b;this.draw()}
+  file(name){this.cur=name;this.draw()}
+  ok(){this.n++;this.draw()}
+  skipped(sz){this.skip++;this.n++;this.tb-=sz;this.skipB+=sz;this.draw()}
+  failed(sz,rest){this.err++;this.n++;this.tb-=Math.max(0,(rest||0));this.draw()}
+  draw(force){const now=performance.now();if(!force&&now-this.last<250)return;this.last=now;
+    const pct=this.tb>0?Math.min(100,this.b/this.tb*100):(this.tn?this.n/this.tn*100:100),dt=Math.max(.5,(now-this.t0)/1000),sp=this.b/dt,eta=sp>0&&this.tb>this.b?(this.tb-this.b)/sp:0;
+    this.el.querySelector('.bar i').style.width=pct.toFixed(1)+'%';
+    this.el.querySelector('.ptxt').textContent=fmtN(this.n)+' / '+fmtN(this.tn)+tr(' plików',' files')+' · '+fmtB(this.b)+' / '+fmtB(Math.max(this.tb,this.b))+' · '+fmtB(sp)+'/s'+(eta?' · '+tr('zostało ~','remaining ~')+fmtT(eta):'')+(this.skip?' · '+tr('pominięte (już są): ','skipped (already there): ')+fmtN(this.skip):'')+(this.err?' · '+tr('błędy: ','errors: ')+this.err:'');
+    this.el.querySelector('.pcur').textContent=this.cur}
+  finish(html){this.cur='';this.draw(true);this.el.querySelector('.sum').innerHTML=html}
+}
+const P1=new Prog('prog1'),P2=new Prog('prog2');
+let wakeLock=null;
+async function workStart(stopId){busy=true;cancelReq=false;setConn('work');$(stopId).hidden=false;try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+function workEnd(stopId){busy=false;setConn(adb?'on':'lost');$(stopId).hidden=true;try{wakeLock&&wakeLock.release()}catch(e){}wakeLock=null}
+$('bStop1').onclick=$('bStop2').onclick=()=>{cancelReq=true;log(tr('Zatrzymywanie…','Stopping…'))};
+addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
+
+/* pobranie pliku z telefonu na dysk (zapis porcjami po ~4 MB) */
+async function pullFile(L,devPath,rel,size,P){
+  const fh=await L.file(rel,true),w=await fh.createWritable();
+  let buf=[],bl=0;
+  try{
+    const sync=await getSync();
+    await sync.recv(devPath,async d=>{if(cancelReq)throw new Cancelled();buf.push(d);bl+=d.length;P.add(d.length);if(bl>=4<<20){await w.write(concat(buf,bl));buf=[];bl=0}});
+    if(bl)await w.write(concat(buf,bl));await w.close();
+  }catch(e){try{await w.abort()}catch(x){}await resetSync();throw e}
+}
+function concat(parts,n){if(parts.length===1)return parts[0];const o=new Uint8Array(n);let p=0;for(const x of parts){o.set(x,p);p+=x.length}return o}
+
+/* ===== Kopia zapasowa ===== */
+async function pickDest(){
+  if(!window.showDirectoryPicker)return false;
+  try{bk.root=await window.showDirectoryPicker({id:'phone-backup',mode:'readwrite',startIn:'documents'})}catch(e){return false}
+  $('destTxt').textContent=bk.root.name+'\\'+backupFolderName();return true;
+}
+$('bDest').onclick=pickDest;
+function backupFolderName(){return safeName('PhoneBackup_'+((dev.brand?dev.brand+'_':'')+(dev.model||'telefon')).replace(/\s+/g,'_')+(dev.serial?'_'+dev.serial:''))}
+async function runBackup(){
+  if(!adb||!scan)return;
+  if(!bk.root&&!await pickDest())return;
+  if(!await ensurePerm(bk.root,'readwrite'))return;
+  const name=backupFolderName();$('destTxt').textContent=bk.root.name+'\\'+name;
+  const L=new LocalDir(await bk.root.getDirectoryHandle(name,{create:true}));
+  const meta=(await L.readJson('backup.json'))||{app:'phone-backup',version:1,created:new Date().toISOString(),files:[],wa:[],apps:{}};
+  meta.device={brand:dev.brand,model:dev.model,device:dev.device,serial:dev.serial,android:dev.android,sdk:dev.sdk};
+  const fMap=new Map(meta.files.map(x=>[x[0],x])),wMap=new Map((meta.wa||[]).map(x=>[x[0],x]));
+  /* lista zadań */
+  const jobs=[];
+  if($('cFiles').checked)for(const k of selFolders()){const f=scan.folders[k];if(f)for(const x of f.files)jobs.push({kind:'f',dev:x.path,rel:'files/'+safeRel(x.path.slice(SD.length+1)),size:x.size,mtime:x.mtime})}
+  if($('cWa').checked&&scan.wa)for(const w of scan.wa){const base='whatsapp/'+w.pkg+'/'+safeName(waBase(w.root))+'/';
+    for(const x of [...w.files,...($('oWaMedia').checked?w.media:[])])jobs.push({kind:'w',dev:x.path,rel:base+safeRel(x.path.slice(w.root.length+1)),size:x.size,mtime:x.mtime})}
+  const apps=$('cApps').checked&&scan.apps?scan.apps.filter(a=>aSel.has(a.pkg)):[];
+  for(const a of apps)for(const f of a.files)jobs.push({kind:'a',app:a,dev:f.path,rel:'apps/'+safeName(a.pkg)+'/'+safeName(f.name),size:f.size,name:f.name});
+  const doCont=$('cCont').checked&&scan.contacts!==0;
+  if(!jobs.length&&!doCont){P1.el.hidden=false;P1.finish(tr('Nic nie zaznaczono.','Nothing selected.'));return}
+  await workStart('bStop1');
+  P1.start(jobs.reduce((s,j)=>s+j.size,0),jobs.length+(doCont?1:0));
+  log('--- '+tr('Kopia zapasowa','Backup')+' '+new Date().toLocaleString()+' → '+bk.root.name+'\\'+name);
+  let lastSave=performance.now(),contRes='';
+  const save=async()=>{meta.files=[...fMap.values()];meta.wa=[...wMap.values()];meta.updated=new Date().toISOString();await L.writeText('backup.json',JSON.stringify(meta))};
+  try{
+    /* kontakty najpierw – szybkie i najważniejsze */
+    if(doCont){P1.file(tr('Kontakty…','Contacts…'));
+      try{const {vcf,count,how}=await exportContacts();if(cancelReq)throw new Cancelled();
+        await L.writeText('contacts/contacts.vcf',vcf);meta.contacts={file:'contacts/contacts.vcf',count,date:new Date().toISOString()};P1.ok();
+        contRes=tr('Kontakty: ','Contacts: ')+fmtN(count)+(how==='data'?tr(' (zapis uproszczony – bez zdjęć)',' (simplified – without photos)'):'');log(contRes)}
+      catch(e){if(e.cancelled)throw e;P1.failed(0);contRes='<span class="err">'+tr('Kontakty: błąd – ','Contacts: error – ')+esc(e.message||e)+'</span>';log('! '+tr('Kontakty: ','Contacts: ')+(e.message||e))}}
+    for(const j of jobs){
+      if(cancelReq)throw new Cancelled();if(!adb)throw new Error(tr('telefon odłączony','phone disconnected'));
+      P1.file(j.dev);
+      const have=await L.size(j.rel);
+      if(have===j.size&&(j.kind!=='a'||(meta.apps[j.app.pkg]||{}).vc===j.app.vc)){P1.skipped(j.size)}
+      else{try{await pullFile(L,j.dev,j.rel,j.size,P1);P1.ok()}
+        catch(e){if(e.cancelled)throw e;if(!adb)throw e;P1.failed(j.size);log('! '+j.dev+': '+(e.message||e));continue}}
+      if(j.kind==='f')fMap.set(j.dev,[j.dev,j.rel,j.size,j.mtime]);
+      else if(j.kind==='w')wMap.set(j.dev,[j.dev,j.rel,j.size,j.mtime]);
+      else{const a=meta.apps[j.app.pkg]&&meta.apps[j.app.pkg].vc===j.app.vc?meta.apps[j.app.pkg]:(meta.apps[j.app.pkg]={vc:j.app.vc,files:[]});
+        a.files=a.files.filter(f=>f[0]!==j.name);a.files.push([j.name,j.rel,j.size])}
+      if(performance.now()-lastSave>15000){lastSave=performance.now();await save()}
+    }
+    await save();
+    const msg='<span class="okc">✔ '+tr('Kopia gotowa.','Backup complete.')+'</span> '+tr('Skopiowano ','Copied ')+fmtN(P1.n-P1.skip-P1.err)+tr(' plików (',' files (')+fmtB(P1.b)+')'+(P1.skip?tr(', pominięto ',', skipped ')+fmtN(P1.skip)+tr(' bez zmian',' unchanged'):'')+(P1.err?', <span class="err">'+tr('błędy: ','errors: ')+P1.err+tr(' – szczegóły w dzienniku',' – see the log')+'</span>':'')+'.'+(contRes?'<br>'+contRes:'')+'<br>'+tr('Folder: ','Folder: ')+'<span class="mono">'+esc(bk.root.name+'\\'+name)+'</span>';
+    P1.finish(msg);log(tr('Kopia gotowa.','Backup complete.'));
+  }catch(e){try{await save()}catch(x){}
+    P1.finish(e.cancelled?'<span class="wrn">'+tr('Zatrzymano. To, co skopiowane, zostaje – kolejne uruchomienie dokończy kopię.','Stopped. What was copied stays – the next run will finish the backup.')+'</span>':'<span class="err">'+esc(e.message||e)+'</span>');
+    log((e.cancelled?'':'! ')+(e.message||e))}
+  workEnd('bStop1');
+}
+$('bBackup').onclick=runBackup;
+$('bScan').onclick=()=>scanAll();
+
+/* ===== Kontakty → vCard ===== */
+function parseRows(out,keys){
+  const rows=[];
+  for(let p of out.replace(/\r/g,'').split(/\n(?=Row: \d+ )/)){
+    if(!p.startsWith('Row: '))continue;p=p.replace(/^Row: \d+ /,'').replace(/\n$/,'');
+    const r={};let pos=0;
+    for(let i=0;i<keys.length;i++){const k=keys[i]+'=';if(!p.startsWith(k,pos))break;pos+=k.length;
+      let end=i<keys.length-1?p.indexOf(', '+keys[i+1]+'=',pos):p.length;if(end<0)end=p.length;
+      const v=p.slice(pos,end);r[keys[i]]=v==='NULL'?null:v;pos=end+2}
+    rows.push(r)}
+  return rows;
+}
+async function exportContacts(){
+  const out=await adb.shell('content query --uri content://com.android.contacts/contacts --projection lookup:display_name');
+  if(!/^Row: /m.test(out)){if(/Exception|Error|denied/i.test(out))throw new Error(out.trim().split('\n')[0]);return {vcf:'',count:0,how:'vcard'}}
+  const keys=parseRows(out,['lookup','display_name']).map(r=>r.lookup).filter(Boolean);
+  /* 1) systemowy eksport vCard (jak „Eksportuj” w Kontaktach – ze zdjęciami) */
+  try{let vcf='';
+    for(let i=0;i<keys.length;i+=40){if(cancelReq)throw new Cancelled();
+      const uri='content://com.android.contacts/contacts/as_multi_vcard/'+encodeURIComponent(keys.slice(i,i+40).map(encodeURIComponent).join(':'));
+      const r=await adb.run("shell:content read --uri '"+uri+"'");
+      if(!/BEGIN:VCARD/.test(r))throw new Error('vcard');vcf+=r.replace(/\r*\n/g,'\r\n');if(!vcf.endsWith('\r\n'))vcf+='\r\n'}
+    const count=(vcf.match(/^BEGIN:VCARD/gm)||[]).length;
+    if(count>=keys.length*0.9)return {vcf,count,how:'vcard'};
+  }catch(e){if(e.cancelled)throw e}
+  /* 2) zapasowo: składamy vCard z tabeli data */
+  const K=['contact_id','mimetype','data1','data2','data3','data4','data5','data6'];
+  const rows=parseRows(await adb.shell('content query --uri content://com.android.contacts/data --projection '+K.join(':')),K);
+  const by=new Map();for(const r of rows){if(!r.contact_id)continue;if(!by.has(r.contact_id))by.set(r.contact_id,[]);by.get(r.contact_id).push(r)}
+  const ve=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+  const PT={1:'HOME',2:'CELL',3:'WORK',4:'WORK,FAX',5:'HOME,FAX',6:'PAGER',7:'VOICE',12:'MAIN'},ET={1:'HOME',2:'WORK',3:'OTHER',4:'CELL'};
+  let vcf='',count=0;
+  for(const list of by.values()){
+    const L=['BEGIN:VCARD','VERSION:3.0'];let fn='';
+    for(const r of list){const m=(r.mimetype||'').replace('vnd.android.cursor.item/','');
+      if(m==='name'){fn=r.data1||'';L.push('N:'+[r.data3,r.data2,r.data5,r.data4,r.data6].map(ve).join(';'))}
+      else if(m==='phone_v2'&&r.data1)L.push('TEL'+(PT[r.data2]?';TYPE='+PT[r.data2]:'')+':'+ve(r.data1));
+      else if(m==='email_v2'&&r.data1)L.push('EMAIL'+(ET[r.data2]?';TYPE='+ET[r.data2]:'')+':'+ve(r.data1));
+      else if(m==='organization'){if(r.data1)L.push('ORG:'+ve(r.data1));if(r.data4)L.push('TITLE:'+ve(r.data4))}
+      else if(m==='note'&&r.data1)L.push('NOTE:'+ve(r.data1));
+      else if(m==='postal-address_v2'&&r.data1)L.push('ADR:;;'+ve(r.data1)+';;;;');
+      else if(m==='contact_event'&&r.data2==='3'&&r.data1)L.push('BDAY:'+r.data1);
+      else if(m==='website'&&r.data1)L.push('URL:'+ve(r.data1))}
+    if(!fn){const t=list.find(r=>/phone_v2|email_v2/.test(r.mimetype||''));fn=t?t.data1:''}
+    if(L.length<=2&&!fn)continue;
+    L.splice(2,0,'FN:'+ve(fn));L.push('END:VCARD');vcf+=L.join('\r\n')+'\r\n';count++}
+  return {vcf,count,how:'data'};
+}
+
+/* ===== Przywracanie ===== */
+$('bSrc').onclick=async()=>{
+  if(!window.showDirectoryPicker)return;
+  let h;try{h=await window.showDirectoryPicker({id:'phone-backup',mode:'read'})}catch(e){return}
+  let L=new LocalDir(h),meta=await L.readJson('backup.json'),name=h.name;
+  if(!meta||meta.app!=='phone-backup'){ /* może wskazano folder nad kopią */
+    const found=[];for await(const [n,sub] of h.entries())if(sub.kind==='directory'){const m=await new LocalDir(sub).readJson('backup.json');if(m&&m.app==='phone-backup')found.push({n,sub,m})}
+    found.sort((a,b)=>String(b.m.updated||'').localeCompare(String(a.m.updated||'')));
+    if(!found.length){rs={dir:null,meta:null,name:'',installed:new Set()};$('srcTxt').innerHTML='<span class="err">'+tr('W tym folderze nie ma kopii Phone Backup (pliku backup.json).','This folder contains no Phone Backup (backup.json file).')+'</span>';$('rsBox').hidden=true;setConn();return}
+    L=new LocalDir(found[0].sub);meta=found[0].m;name=h.name+'\\'+found[0].n;
+    if(found.length>1)log(tr('Znaleziono kilka kopii – wybrano najnowszą: ','Several backups found – using the newest: ')+found[0].n);
+  }
+  rs={dir:L,meta,name,installed:new Set()};
+  raSel.clear();Object.keys(meta.apps||{}).forEach(p=>raSel.add(p));
+  rfSel.clear();
+  $('rsBox').hidden=false;renderRestore();if(adb)loadRestoreTargets();
+};
+async function loadRestoreTargets(){
+  if(!adb||!rs.meta)return;
+  try{const out=await adb.shell('pm list packages');rs.installed=new Set([...out.matchAll(/package:(\S+)/g)].map(m=>m[1]));
+    for(const p of rs.installed)raSel.delete(p)}catch(e){}
+  renderRestore();
+}
+const rfSel=new Set(); /* odznaczone grupy plików */
+function fileGroup(devPath){const rel=devPath.slice(SD.length+1);const k=FOLDERS.map(f=>f[0]).sort((a,b)=>b.length-a.length).find(k=>rel===k||rel.startsWith(k+'/'));return k||rel.split('/')[0]}
+function renderRestore(){
+  if(!rs.meta){if(!$('rsBox').hidden)$('rsBox').hidden=true;return}
+  const m=rs.meta,d=m.device||{};
+  $('srcTxt').innerHTML=tr('Kopia: ','Backup: ')+'<b>'+esc(rs.name)+'</b> · '+esc((d.brand||'')+' '+(d.model||''))+', Android '+esc(d.android||'?')+' · '+tr('z dnia ','from ')+esc(m.updated?new Date(m.updated).toLocaleString(lang==='en'?'en-GB':'pl-PL'):'?')+
+    (adb&&d.serial&&dev.serial===d.serial?'<br><span class="wrn">'+tr('Podłączony jest ten sam telefon, z którego zrobiono kopię.','The connected phone is the same one the backup was made from.')+'</span>':'');
+  /* pliki */
+  const groups=new Map();for(const x of m.files||[]){const g=fileGroup(x[0]);const o=groups.get(g)||{n:0,s:0};o.n++;o.s+=x[2];groups.set(g,o)}
+  let tot=0,cnt=0;
+  $('rfRows').innerHTML=[...groups].map(([g,o])=>{const on=!rfSel.has(g);if(on){tot+=o.s;cnt+=o.n}const f=FOLDERS.find(x=>x[0]===g);
+    return '<label class="row"><input type="checkbox" data-g="'+esc(g)+'"'+(on?' checked':'')+'><span>'+esc(f?tr(f[1],f[2]):g)+' <span class="mono" style="color:var(--mute)">'+esc(g)+'</span></span><span class="c">'+fmtN(o.n)+tr(' plików',' files')+'</span><span class="s">'+fmtB(o.s)+'</span></label>'}).join('')||'<p class="lead" style="margin:0">'+tr('Brak plików w kopii.','No files in the backup.')+'</p>';
+  $('rfRows').querySelectorAll('input[data-g]').forEach(c=>c.onchange=()=>{c.checked?rfSel.delete(c.dataset.g):rfSel.add(c.dataset.g);renderRestore()});
+  $('rszFiles').textContent=fmtB(tot)+' · '+fmtN(cnt);$('rFiles').disabled=!groups.size;if(!groups.size)$('rFiles').checked=false;
+  /* kontakty */
+  $('rszCont').textContent=m.contacts?fmtN(m.contacts.count):tr('brak','none');$('rCont').disabled=!m.contacts;if(!m.contacts)$('rCont').checked=false;
+  /* aplikacje */
+  const apps=Object.entries(m.apps||{}).map(([pkg,a])=>({pkg,vc:a.vc,files:a.files,size:a.files.reduce((s,f)=>s+f[2],0)})).sort((a,b)=>a.pkg.localeCompare(b.pkg));
+  const sel=apps.filter(a=>raSel.has(a.pkg));$('rszApps').textContent=fmtB(sel.reduce((s,a)=>s+a.size,0))+' · '+sel.length+'/'+apps.length;
+  $('rApps').disabled=!apps.length;if(!apps.length)$('rApps').checked=false;
+  renderAppRows('raRows',apps,raSel,$('raFilter').value,a=>adb?(rs.installed.has(a.pkg)?'<span class="okc">'+tr('zainstalowana','installed')+'</span>':tr('brak w telefonie','not on phone')):'',a=>fmtB(a.size));
+  /* WhatsApp */
+  const wa=m.wa||[];$('rszWa').textContent=wa.length?fmtB(wa.reduce((s,x)=>s+x[2],0))+' · '+fmtN(wa.length):tr('brak','none');
+  $('rWa').disabled=!wa.length;if(!wa.length)$('rWa').checked=false;
+  const waInst=adb&&(rs.installed.has('com.whatsapp')||rs.installed.has('com.whatsapp.w4b'));
+  $('rwaInfo').innerHTML=wa.length&&waInst?'<p class="note">'+tr('WhatsApp jest już zainstalowany na tym telefonie. Jeśli był już otwarty i zarejestrowany, po wgraniu kopii usuń jego dane (Ustawienia → Aplikacje → WhatsApp → Wyczyść dane) albo zainstaluj go ponownie – wtedy przy weryfikacji numeru zaproponuje przywrócenie.','WhatsApp is already installed on this phone. If it has already been opened and registered, after copying the backup clear its data (Settings → Apps → WhatsApp → Clear data) or reinstall it – then it offers to restore when verifying the number.')+'</p>':'';
+  setConn();
+}
+$('raFilter').oninput=()=>renderRestore();
+$('raAll').onclick=()=>{Object.keys((rs.meta||{}).apps||{}).forEach(p=>raSel.add(p));renderRestore()};
+$('raNone').onclick=()=>{raSel.clear();renderRestore()};
+
+/* lista plików w katalogu telefonu (do pomijania istniejących) */
+const dirCache=new Map();
+async function remoteSize(path){const i=path.lastIndexOf('/'),d=path.slice(0,i),n=path.slice(i+1);
+  if(!dirCache.has(d)){let m=new Map();try{for(const e of await (await getSync()).list(d))m.set(e.name,e.size)}catch(e){await resetSync()}dirCache.set(d,m)}
+  const v=dirCache.get(d).get(n);return v==null?-1:v}
+async function pushFile(L,rel,devPath,mtime,P){
+  const file=await L.get(rel);
+  try{await (await getSync()).send(devPath,file,mtime,b=>P.add(b),()=>cancelReq)}catch(e){await resetSync();throw e}
+  return file.size;
+}
+const shq=s=>"'"+String(s).replace(/'/g,"'\\''")+"'";
+async function runRestore(){
+  if(!adb||!rs.meta)return;
+  if(!await ensurePerm(rs.dir.h,'read'))return;
+  const m=rs.meta,jobs=[];dirCache.clear();
+  if($('rFiles').checked)for(const x of m.files||[])if(!rfSel.has(fileGroup(x[0])))jobs.push({kind:'f',dev:x[0],rel:x[1],size:x[2],mtime:x[3]});
+  if($('rWa').checked)for(const x of m.wa||[])jobs.push({kind:'f',dev:waTarget(x[0]),rel:x[1],size:x[2],mtime:x[3]});
+  const apps=$('rApps').checked?Object.entries(m.apps||{}).filter(([p])=>raSel.has(p)):[];
+  const doCont=$('rCont').checked&&m.contacts;
+  const total=jobs.length+apps.length+(doCont?1:0);
+  if(!total){P2.el.hidden=false;P2.finish(tr('Nic nie zaznaczono.','Nothing selected.'));return}
+  await workStart('bStop2');
+  P2.start(jobs.reduce((s,j)=>s+j.size,0)+apps.reduce((s,[,a])=>s+a.files.reduce((t,f)=>t+f[2],0),0)+(doCont?0:0),total);
+  log('--- '+tr('Przywracanie','Restore')+' '+new Date().toLocaleString()+' ← '+rs.name+' → '+dev.model);
+  const res=[];let appOk=0,appFail=[];
+  try{
+    if(doCont){P2.file(tr('Kontakty…','Contacts…'));
+      try{const target=SD+'/Download/PhoneBackup_kontakty.vcf';await pushFile(rs.dir,m.contacts.file,target,Date.now()/1000,P2);P2.ok();
+        const opened=await openVcf(target);
+        res.push(tr('Kontakty: plik wgrany do Pobranych','Contacts: file copied to Download')+(opened?tr(' – na telefonie otworzył się import, wybierz konto i potwierdź.',' – the import opened on the phone, pick the account and confirm.'):tr(' – otwórz Kontakty → Ustawienia → Importuj i wybierz PhoneBackup_kontakty.vcf.',' – open Contacts → Settings → Import and pick PhoneBackup_kontakty.vcf.')))}
+      catch(e){if(e.cancelled)throw e;P2.failed(0);res.push('<span class="err">'+tr('Kontakty: ','Contacts: ')+esc(e.message||e)+'</span>')}}
+    for(const j of jobs){
+      if(cancelReq)throw new Cancelled();if(!adb)throw new Error(tr('telefon odłączony','phone disconnected'));
+      P2.file(j.dev);
+      if(await remoteSize(j.dev)===j.size){P2.skipped(j.size);continue}
+      try{await pushFile(rs.dir,j.rel,j.dev,j.mtime,P2);P2.ok()}
+      catch(e){if(e.cancelled)throw e;if(!adb)throw e;P2.failed(j.size);log('! '+j.dev+': '+(e.message||e))}
+    }
+    if(jobs.length)res.push(tr('Pliki: ','Files: ')+fmtN(P2.n-P2.skip-P2.err-(doCont?1:0))+tr(' wgranych',' copied')+(P2.skip?tr(', ',', ')+fmtN(P2.skip)+tr(' już było w telefonie',' already on the phone'):''));
+    for(const [pkg,a] of apps){
+      if(cancelReq)throw new Cancelled();P2.file(tr('Instaluję ','Installing ')+pkg+'…');
+      try{await installApp(pkg,a,P2);appOk++;P2.ok();log('✔ '+pkg);rs.installed.add(pkg)}
+      catch(e){if(e.cancelled)throw e;if(!adb)throw e;P2.failed(0);appFail.push(pkg+': '+(e.message||e));log('! '+pkg+': '+(e.message||e))}
+    }
+    if(apps.length)res.push(tr('Aplikacje: zainstalowano ','Apps: installed ')+appOk+'/'+apps.length+(appFail.length?'<br><span class="err">'+appFail.map(esc).join('<br>')+'</span>'+(appFail.some(x=>/USER_RESTRICTED|INSTALL_CANCELED_BY_USER/.test(x))?'<br>'+tr('Xiaomi: włącz w Opcjach programisty „Instaluj przez USB” i spróbuj ponownie.','Xiaomi: turn on “Install via USB” in Developer options and try again.'):'')+(appFail.some(x=>/NO_MATCHING_ABIS|MISSING_SPLIT/.test(x))?'<br>'+tr('Ta aplikacja nie pasuje do procesora tego telefonu – pobierz ją ze Sklepu Play.','This app does not match this phone’s processor – get it from the Play Store.'):''):''));
+    if($('rWa').checked&&(m.wa||[]).length)res.push(tr('WhatsApp: kopia wgrana. Teraz zainstaluj (lub otwórz) WhatsAppa, zweryfikuj ten sam numer i wybierz „Przywróć”.','WhatsApp: backup copied. Now install (or open) WhatsApp, verify the same number and choose “Restore”.'));
+    if(jobs.length)res.push('<span class="c">'+tr('Jeśli galeria nie pokazuje od razu wszystkich zdjęć, uruchom telefon ponownie.','If the gallery does not show all photos straight away, restart the phone.')+'</span>');
+    P2.finish('<span class="okc">✔ '+tr('Przywracanie zakończone.','Restore complete.')+'</span><br>'+res.join('<br>'));log(tr('Przywracanie zakończone.','Restore complete.'));
+  }catch(e){P2.finish((e.cancelled?'<span class="wrn">'+tr('Zatrzymano. Kolejne uruchomienie pominie to, co już jest w telefonie.','Stopped. The next run skips what is already on the phone.')+'</span>':'<span class="err">'+esc(e.message||e)+'</span>')+(res.length?'<br>'+res.join('<br>'):''));log((e.cancelled?'':'! ')+(e.message||e))}
+  dirCache.clear();workEnd('bStop2');renderRestore();
+}
+$('bRestore').onclick=runRestore;
+
+async function installApp(pkg,a,P){
+  const tmp='/data/local/tmp/phonebackup';
+  await adb.shell('rm -rf '+tmp);
+  const files=a.files;
+  for(let i=0;i<files.length;i++){if(cancelReq)throw new Cancelled();await pushFile(rs.dir,files[i][1],tmp+'/'+i+'.apk',Date.now()/1000,P)}
+  const cmd=['S=$(pm install-create -r -i com.android.vending 2>&1 | grep -o "\\[[0-9]*\\]" | tr -d "[]")',
+    '[ -z "$S" ] && S=$(pm install-create -r 2>&1 | grep -o "\\[[0-9]*\\]" | tr -d "[]")',
+    'if [ -z "$S" ]; then echo NOSESSION; else '+
+    files.map((f,i)=>'pm install-write -S '+f[2]+' $S '+shq(i+'_'+f[0].replace(/[^\w.-]/g,'_'))+' '+tmp+'/'+i+'.apk >/dev/null 2>&1 || echo WRITEFAIL').join('; ')+
+    '; pm install-commit $S 2>&1; fi','rm -rf '+tmp].join('; ');
+  const out=(await adb.shell(cmd)).trim();
+  if(/(^|\n)Success\s*$/m.test(out)&&!/WRITEFAIL/.test(out))return;
+  const f=(out.match(/Failure \[([^\]]+)\]/)||[])[1];
+  throw new Error(f||(/NOSESSION/.test(out)?tr('telefon nie pozwolił rozpocząć instalacji','the phone refused to start the installation'):out.split('\n').pop()||'?'));
+}
+async function openVcf(target){
+  try{
+    await adb.shell('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d '+shq('file://'+target)+' >/dev/null 2>&1');
+    let id='';for(let i=0;i<4&&!id;i++){await sleep(800);
+      const r=await adb.shell('content query --uri content://media/external/file --projection _id --where '+shq("_data='"+target.replace(SD,'/storage/emulated/0')+"'"));id=(r.match(/_id=(\d+)/)||[])[1]||''}
+    const uri=id?'content://media/external/file/'+id:'file://'+target;
+    const out=await adb.shell('am start -a android.intent.action.VIEW -t text/x-vcard -d '+shq(uri)+' --grant-read-uri-permission 2>&1');
+    return !/Error|Exception|unable/i.test(out);
+  }catch(e){return false}
+}
+
+/* ===== Start ===== */
+$('bConn').onclick=connect;$('bDisc').onclick=disconnect;
+if(!navigator.usb||!window.showDirectoryPicker){$('noApi').hidden=false;$('noApi').innerHTML=tr('Ta przeglądarka nie obsługuje WebUSB albo zapisu do folderów na dysku. Otwórz stronę w <b>Chrome</b>, <b>Edge</b> lub <b>Operze</b> na komputerze (Windows, macOS, Linux, ChromeOS).','This browser does not support WebUSB or saving to folders on disk. Open the page in <b>Chrome</b>, <b>Edge</b> or <b>Opera</b> on a computer (Windows, macOS, Linux, ChromeOS).')}
+applyLang();
+</script>
+</body>
+</html>
