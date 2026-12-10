@@ -5,6 +5,8 @@
 
 👉 **https://jkusa87-art.github.io/phone-backup/**
 
+📖 **[Instrukcja dla początkujących – krok po kroku ze zrzutami ekranu](INSTRUKCJA.md)**
+
 ## Co kopiuje (wersja 1, bez roota)
 
 - **Zdjęcia, filmy i pliki** – DCIM, Pictures, Movies, Download, Documents, Music, nagrania (Recordings, MIUI/sound_recorder) – do wybranego folderu na dysku. Kopia jest przyrostowa: kolejne uruchomienie kopiuje tylko nowe i zmienione pliki.
