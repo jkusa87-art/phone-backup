@@ -173,6 +173,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
     </div>
     <aside class="info"><p class="infoh" data-t="infoH">Objaśnienia</p>
       <p data-t="i1a">Debugowanie USB pozwala komputerowi czytać i zapisywać pliki w telefonie oraz wydawać mu polecenia (ADB). Strona działa w Chrome, Edge lub Operze na komputerze – nic nie instalujesz.</p>
+      <p data-t="howto"><b>Pierwszy raz?</b> <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" target="_blank" rel="noopener">Instrukcja krok po kroku ze zrzutami ekranu ↗</a></p>
       <p data-t="i1b">Jeśli ten telefon był już łączony z <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro</a> w tej przeglądarce, nie zapyta ponownie o zgodę – obie strony używają tego samego klucza ADB.</p>
     </aside>
   </div>
@@ -273,7 +274,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
   <details class="brand"><summary data-t="logS">Dziennik operacji</summary><div><pre id="log"></pre></div></details>
 </div></section>
 
-<footer><div class="wrap"><span data-t="foot">Phone Backup by Paker. Darmowy, bez reklam, bez zbierania danych – wszystko dzieje się między przeglądarką a telefonem. Klucz ADB jest zapisany w tej przeglądarce (wspólny z Debloat Pro).</span> © 2026 jkusa87-art · <span data-t="lic">Licencja</span> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/jkusa87-art/phone-backup" data-t="src">Kod źródłowy</a> · <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro for Android by Paker</a></div></footer>
+<footer><div class="wrap"><span data-t="foot">Phone Backup by Paker. Darmowy, bez reklam, bez zbierania danych – wszystko dzieje się między przeglądarką a telefonem. Klucz ADB jest zapisany w tej przeglądarce (wspólny z Debloat Pro).</span> © 2026 jkusa87-art · <span data-t="lic">Licencja</span> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/jkusa87-art/phone-backup" data-t="src">Kod źródłowy</a> · <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" data-t="howtoF">Instrukcja dla początkujących</a> · <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro for Android by Paker</a></div></footer>
 
 <script>
 let lang='pl';try{lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('paker.backup.lang')||((navigator.language||'').toLowerCase().startsWith('pl')?'pl':'en')}catch(e){}
@@ -333,7 +334,7 @@ h5:'What this version can’t copy',
 lim:'<li><b>Passwords</b> – Android does not allow reading them over USB. Use Google Password Manager sync (same account on the new phone) or export them manually: <b class="path">Google settings → Password Manager → Settings → Export passwords</b> (a CSV file – keep it safe and delete it after importing).</li><li><b>App data</b> (sign-ins, settings, game progress) – not accessible without root. Only the apps themselves are copied.</li><li><b>SMS and call log</b> – coming soon: they will need a small helper app on the phone. For now use Google backup (<b class="path">Settings → Google → Backup</b>).</li><li><b>WhatsApp with end-to-end encryption</b> (<span class="mono">.crypt15</span> files) – the backup is transferred, but when restoring WhatsApp asks for the password or 64-digit key. Without it the chats cannot be read. It can only be restored to the same phone number.</li><li><b>Data in other apps’ <span class="mono">Android/data</span> folders</b> – not copied.</li>',
 logS:'Operation log',
 foot:'Phone Backup by Paker. Free, no ads, no data collection – everything happens between the browser and the phone. The ADB key is stored in this browser (shared with Debloat Pro).',
-lic:'Licence',src:'Source code'
+lic:'Licence',src:'Source code',howto:'<b>First time?</b> <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" target="_blank" rel="noopener">Step-by-step guide with screenshots (Polish) ↗</a>',howtoF:'Beginner’s guide (Polish)'
 };
 const PL={};document.querySelectorAll('[data-t]').forEach(e=>PL[e.dataset.t]=e.innerHTML);
 const PLP={};document.querySelectorAll('[data-tp]').forEach(e=>PLP[e.dataset.tp]=e.placeholder);
