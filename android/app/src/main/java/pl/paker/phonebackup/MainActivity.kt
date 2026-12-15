@@ -50,7 +50,7 @@ class MainActivity : Activity() {
         const val RC_ROLE = 5
         const val RC_PERM = 6
         const val RC_GOOGLE = 7
-        const val VERSION = "1.2.1"
+        const val VERSION = "1.2.2"
     }
 
     private lateinit var prefs: SharedPreferences
@@ -260,6 +260,15 @@ class MainActivity : Activity() {
     }
 
     // ---------------------------------------------------------------- uprawnienia i wybieraki
+
+    // Aplikacje instalowane spoza Sklepu Play maja SMS-y i polaczenia na liscie "ustawien z ograniczeniami" - uprawnienie trzeba odblokowac recznie.
+    private fun smsHelp() = dialog(
+        tr("Brak zgody na SMS-y", "SMS permission missing"),
+        tr(
+            "Android zablokował dostęp do SMS-ów (aplikacja jest spoza Sklepu Play). Otworzę ustawienia aplikacji: stuknij ⋮ w prawym górnym rogu → „Zezwól na ustawienia z ograniczeniami”, potem Uprawnienia → SMS → Zezwól. Wróć i zrób kopię ponownie.",
+            "Android blocked SMS access (app installed outside Play Store). I will open app settings: tap ⋮ at the top right → “Allow restricted settings”, then Permissions → SMS → Allow. Come back and run the backup again."
+        )
+    ) { try { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } catch (_: Throwable) {} }
 
     private fun has(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
@@ -484,7 +493,7 @@ class MainActivity : Activity() {
                 man.put("calls", n); log("✓ " + tr("Połączenia: ", "Calls: ") + n)
             } catch (e: Throwable) { fail("calls", e) }
             if (o.sms) try {
-                if (!has(Manifest.permission.READ_SMS)) throw SecurityException("READ_SMS")
+                if (!has(Manifest.permission.READ_SMS)) { smsHelp(); throw SecurityException("READ_SMS") }
                 status(tr("SMS-y…", "SMS…"))
                 val n = sink.open("", "sms.xml").use { Backup.sms(this, it) { c -> status("SMS: $c") } }
                 man.put("sms", n); log("✓ SMS: $n")
