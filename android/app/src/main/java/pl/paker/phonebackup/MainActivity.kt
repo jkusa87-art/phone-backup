@@ -50,7 +50,7 @@ class MainActivity : Activity() {
         const val RC_ROLE = 5
         const val RC_PERM = 6
         const val RC_GOOGLE = 7
-        const val VERSION = "1.2"
+        const val VERSION = "1.2.1"
     }
 
     private lateinit var prefs: SharedPreferences
@@ -144,7 +144,7 @@ class MainActivity : Activity() {
         cbSms = check(tr("SMS-y (bez MMS)", "SMS (no MMS)"))
         cbWa = check(tr("Czaty WhatsApp (baza i kopie)", "WhatsApp chats (database and backups)"))
         cbWaMedia = check(tr("+ zdjęcia, filmy i notatki głosowe z WhatsAppa (duże!)", "+ WhatsApp photos, videos and voice notes (big!)"), false)
-            .apply { setPadding(dp(28), paddingTop, paddingRight, paddingBottom) }
+            .apply { layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(28) } }
         rbDownloads = radio(tr("Pobrane / PhoneBackupByPaker (łatwo pobrać kablem)", "Downloads / PhoneBackupByPaker (easy to pull over cable)"), destTree == null)
         rbFolder = radio(tr("Wybrany folder (np. karta SD, chmura)", "Chosen folder (e.g. SD card, cloud)"), destTree != null)
         rbGoogle = radio(tr("Konto Google (Dysk Google) – jeden plik ZIP", "Google account (Google Drive) – one ZIP file"), false)
@@ -245,8 +245,10 @@ class MainActivity : Activity() {
             else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
         if (b) {
-            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-            wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "paker:backup").apply { acquire(6 * 60 * 60 * 1000L) }
+            try {
+                val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "paker:backup").apply { acquire(6 * 60 * 60 * 1000L) }
+            } catch (_: Throwable) { wake = null } // blokada uspienia jest tylko dodatkiem - kopia ma isc dalej
         } else {
             wake?.let { if (it.isHeld) it.release() }
             wake = null
