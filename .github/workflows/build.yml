@@ -1,0 +1,50 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/build.yml']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Klucz rodziny Paker
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            if [ "${GITHUB_REF_TYPE}" = "tag" ]; then echo "Brak sekretów klucza - wydanie przerwane"; exit 1; fi
+            echo "::warning::Brak sekretów klucza - APK z kluczem debug (tylko test)"; exit 0
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/paker.keystore"
+          echo "PAKER_KS_FILE=$RUNNER_TEMP/paker.keystore" >> "$GITHUB_ENV"
+          echo "PAKER_KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
+      - name: Testy i budowa
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../PhoneBackup-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhoneBackup-Android
+          path: PhoneBackup-Android.apk
+      - name: Wydanie
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Phone Backup by Paker ${{ github.ref_name }}
+          files: PhoneBackup-Android.apk
