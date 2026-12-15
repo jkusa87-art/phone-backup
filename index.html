@@ -214,6 +214,9 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
 
       <div class="cat"><div class="ch"><input type="checkbox" id="cCont" checked><label class="t" for="cCont"><b data-t="cContT">Kontakty</b><p data-t="cContD">Zapisane w telefonie i na kontach – do pliku <span class="mono">.vcf</span>, który otworzy każdy telefon, Gmail czy Outlook.</p></label><span class="sz" id="szCont">—</span></div></div>
 
+      <div class="cat"><div class="ch"><input type="checkbox" id="cSms" checked><label class="t" for="cSms"><b data-t="cSmsT">SMS-y i historia połączeń</b><p data-t="cSmsD">Przez małą aplikację pomocniczą <span class="mono">Phone Backup by Paker</span>, którą strona sama zainstaluje na telefonie. Powstają pliki <span class="mono">sms.xml</span> i <span class="mono">calls.xml</span> (format zgodny z „SMS Backup &amp; Restore”). Bez MMS.</p></label><span class="sz" data-t="szSmsT">aplikacja</span></div>
+        <div class="body"><p class="note" data-t="smsNote">Odblokuj telefon – aplikacja na chwilę pokaże się na ekranie. Przy pierwszym użyciu strona wgra ją kablem (Xiaomi: potrzebne „Instaluj przez USB”).</p></div></div>
+
       <div class="cat"><div class="ch"><input type="checkbox" id="cApps" checked><label class="t" for="cApps"><b data-t="cAppsT">Aplikacje (pliki APK)</b><p data-t="cAppsD">Pliki instalacyjne pobranych aplikacji – żeby zainstalować je na nowym telefonie bez Sklepu Play.</p></label><span class="sz" id="szApps">—</span></div>
         <div class="body"><p class="note" data-t="appsNote"><b>Bez danych aplikacji.</b> Kopiowane są same aplikacje – bez zalogowania, ustawień, historii i zapisanych postępów. Android nie pozwala ich odczytać bez roota. Po przywróceniu zaloguj się w aplikacjach ponownie (wiele z nich ma własną kopię w chmurze).</p>
           <details><summary data-t="appsPick">Wybierz aplikacje</summary>
@@ -231,6 +234,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
       <p data-t="i3a">Wskaż folder na dysku komputera lub dysku zewnętrznym. Strona utworzy w nim podfolder z nazwą telefonu i zapisze w nim kopię oraz plik <span class="mono">backup.json</span> z opisem.</p>
       <p data-t="i3b"><b>Kopia jest przyrostowa:</b> przy kolejnym uruchomieniu w tym samym folderze kopiowane są tylko nowe i zmienione pliki. Można też przerwać i wznowić później.</p>
       <p data-t="i3c">WhatsApp: przed kopią otwórz na telefonie <b class="path">WhatsApp → Ustawienia → Czaty → Kopia zapasowa czatów</b> i stuknij <b>Utwórz kopię</b> – wtedy w kopii będą najnowsze wiadomości.</p>
+      <p data-t="i3e">SMS-y i połączenia kopiuje aplikacja pomocnicza (<a href="android/" style="color:inherit">kod źródłowy</a>, <a href="PhoneBackupByPaker.apk" style="color:inherit">APK</a>) – działa też samodzielnie, bez komputera.</p>
       <p data-t="i3d">Dane przesyłane są tylko między telefonem a Twoim komputerem – nic nie trafia do internetu.</p>
     </aside>
   </div>
@@ -245,6 +249,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
       <div id="rsBox" hidden>
         <div class="cat"><div class="ch"><input type="checkbox" id="rFiles" checked><label class="t" for="rFiles"><b data-t="cFilesT">Zdjęcia, filmy i pliki</b><p data-t="rFilesD">Wracają do tych samych folderów, z oryginalną datą. Pliki, które już są w telefonie, są pomijane.</p></label><span class="sz" id="rszFiles">—</span></div><div class="body" id="rfRows"></div></div>
         <div class="cat"><div class="ch"><input type="checkbox" id="rCont" checked><label class="t" for="rCont"><b data-t="cContT">Kontakty</b><p data-t="rContD">Plik .vcf trafi do folderu Pobrane, a na telefonie otworzy się import kontaktów – wybierz konto i potwierdź.</p></label><span class="sz" id="rszCont">—</span></div></div>
+        <div class="cat"><div class="ch"><input type="checkbox" id="rSms" checked><label class="t" for="rSms"><b data-t="cSmsT">SMS-y i historia połączeń</b><p data-t="rSmsD">Strona wgra aplikację pomocniczą i poprosi ją o import. <b>Na telefonie zatwierdź</b> chwilową zmianę domyślnej aplikacji SMS. Duplikaty są pomijane. Po wszystkim oddaj domyślną aplikację SMS (przycisk w aplikacji).</p></label><span class="sz" id="rszSms">—</span></div></div>
         <div class="cat"><div class="ch"><input type="checkbox" id="rApps" checked><label class="t" for="rApps"><b data-t="cAppsT">Aplikacje (pliki APK)</b><p data-t="rAppsD">Instalowane jedna po drugiej. Aplikacje już zainstalowane są domyślnie pominięte. Bez danych aplikacji.</p></label><span class="sz" id="rszApps">—</span></div>
           <div class="body"><details><summary data-t="appsPick">Wybierz aplikacje</summary>
             <div class="tools"><input type="search" id="raFilter" data-tp="aFilter" placeholder="Szukaj…"><button class="btn sm" id="raAll" data-t="all">Wszystkie</button><button class="btn sm" id="raNone" data-t="none">Żadne</button></div>
@@ -267,7 +272,7 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
   <div class="card" style="margin-top:18px"><ul class="lim" data-t="lim">
     <li><b>Hasła</b> – Android nie pozwala ich odczytać przez USB. Użyj synchronizacji Menedżera haseł Google (to samo konto na nowym telefonie) albo wyeksportuj je ręcznie: <b class="path">Ustawienia Google → Menedżer haseł → Ustawienia → Eksportuj hasła</b> (plik CSV – przechowuj go bezpiecznie i usuń po imporcie).</li>
     <li><b>Dane aplikacji</b> (zalogowanie, ustawienia, postępy w grach) – bez roota niedostępne. Kopiowane są same aplikacje.</li>
-    <li><b>SMS-y i historia połączeń</b> – w przygotowaniu: będą wymagały małej aplikacji pomocniczej na telefonie. Na razie użyj kopii Google (<b class="path">Ustawienia → Google → Kopia zapasowa</b>).</li>
+    <li><b>MMS, RCS i załączniki wiadomości</b> – aplikacja pomocnicza kopiuje tylko treść SMS-ów. Zdjęcia z czatów WhatsApp są w kopii WhatsAppa, a MMS-y i RCS (Wiadomości Google) zostają w kopii Google (<b class="path">Ustawienia → Google → Kopia zapasowa</b>).</li>
     <li><b>WhatsApp z szyfrowaniem end-to-end</b> (pliki <span class="mono">.crypt15</span>) – kopia się przeniesie, ale przy przywracaniu WhatsApp zapyta o hasło lub 64-cyfrowy klucz. Bez niego czatów nie da się odczytać. Przywrócić można tylko na ten sam numer telefonu.</li>
     <li><b>Dane w folderach <span class="mono">Android/data</span></b> innych aplikacji – nie są kopiowane.</li>
   </ul></div>
@@ -289,6 +294,10 @@ const fmtT=s=>{s=Math.round(s);if(s<60)return s+' s';const m=Math.floor(s/60);if
 
 /* ===== EN dla stałych tekstów (PL jest w HTML) ===== */
 const EN={
+cSmsT:'SMS and call log',cSmsD:'Through a small helper app, <span class="mono">Phone Backup by Paker</span>, which the page installs on the phone by itself. It produces <span class="mono">sms.xml</span> and <span class="mono">calls.xml</span> (compatible with “SMS Backup &amp; Restore”). No MMS.',szSmsT:'helper app',
+smsNote:'Unlock the phone – the app briefly shows on the screen. The first time the page installs it over the cable (Xiaomi: “Install via USB” is required).',
+rSmsD:'The page installs the helper app and asks it to import. <b>Confirm on the phone</b> the temporary change of the default SMS app. Duplicates are skipped. When done, hand the default SMS app back (button in the app).',
+i3e:'SMS and calls are copied by the helper app (<a href="android/" style="color:inherit">source</a>, <a href="PhoneBackupByPaker.apk" style="color:inherit">APK</a>) – it also works on its own, without a computer.',
 sub:'Back up an Android phone over USB debugging (ADB)',
 tag:'Photos, videos, files, contacts, apps and WhatsApp – straight to your computer’s disk, by cable, without the cloud and without installing anything. Restore to the same or a new phone.',
 n1:'1. USB debugging',n2:'2. Connect',n3:'3. Backup',n4:'4. Restore',n5:'5. What it can’t copy',
@@ -331,7 +340,7 @@ i4a:'Unplug the old phone, plug in the new one, connect it in step 2 and choose 
 i4b:'Apps installed from the backup are marked as coming from the Play Store, so they will update normally later. If the new phone has a different processor, some apps may fail to install – then get them from the Play Store.',
 i4c:'Contacts: if the import does not open by itself, open <b class="path">Contacts → Settings → Import</b> on the phone and pick <span class="mono">PhoneBackup_kontakty.vcf</span> from the Download folder.',
 h5:'What this version can’t copy',
-lim:'<li><b>Passwords</b> – Android does not allow reading them over USB. Use Google Password Manager sync (same account on the new phone) or export them manually: <b class="path">Google settings → Password Manager → Settings → Export passwords</b> (a CSV file – keep it safe and delete it after importing).</li><li><b>App data</b> (sign-ins, settings, game progress) – not accessible without root. Only the apps themselves are copied.</li><li><b>SMS and call log</b> – coming soon: they will need a small helper app on the phone. For now use Google backup (<b class="path">Settings → Google → Backup</b>).</li><li><b>WhatsApp with end-to-end encryption</b> (<span class="mono">.crypt15</span> files) – the backup is transferred, but when restoring WhatsApp asks for the password or 64-digit key. Without it the chats cannot be read. It can only be restored to the same phone number.</li><li><b>Data in other apps’ <span class="mono">Android/data</span> folders</b> – not copied.</li>',
+lim:'<li><b>Passwords</b> – Android does not allow reading them over USB. Use Google Password Manager sync (same account on the new phone) or export them manually: <b class="path">Google settings → Password Manager → Settings → Export passwords</b> (a CSV file – keep it safe and delete it after importing).</li><li><b>App data</b> (sign-ins, settings, game progress) – not accessible without root. Only the apps themselves are copied.</li><li><b>MMS, RCS and message attachments</b> – the helper app copies only SMS text. WhatsApp photos are in the WhatsApp backup, while MMS and RCS (Google Messages) stay in the Google backup (<b class="path">Settings → Google → Backup</b>).</li><li><b>WhatsApp with end-to-end encryption</b> (<span class="mono">.crypt15</span> files) – the backup is transferred, but when restoring WhatsApp asks for the password or 64-digit key. Without it the chats cannot be read. It can only be restored to the same phone number.</li><li><b>Data in other apps’ <span class="mono">Android/data</span> folders</b> – not copied.</li>',
 logS:'Operation log',
 foot:'Phone Backup by Paker. Free, no ads, no data collection – everything happens between the browser and the phone. The ADB key is stored in this browser (shared with Debloat Pro).',
 lic:'Licence',src:'Source code',howto:'<b>First time?</b> <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" target="_blank" rel="noopener">Step-by-step guide with screenshots (Polish) ↗</a>',howtoF:'Beginner’s guide (Polish)'
@@ -807,12 +816,12 @@ async function runBackup(){
     for(const x of [...w.files,...($('oWaMedia').checked?w.media:[])])jobs.push({kind:'w',dev:x.path,rel:base+safeRel(x.path.slice(w.root.length+1)),size:x.size,mtime:x.mtime})}
   const apps=$('cApps').checked&&scan.apps?scan.apps.filter(a=>aSel.has(a.pkg)):[];
   for(const a of apps)for(const f of a.files)jobs.push({kind:'a',app:a,dev:f.path,rel:'apps/'+safeName(a.pkg)+'/'+safeName(f.name),size:f.size,name:f.name});
-  const doCont=$('cCont').checked&&scan.contacts!==0;
-  if(!jobs.length&&!doCont){P1.el.hidden=false;P1.finish(tr('Nic nie zaznaczono.','Nothing selected.'));return}
+  const doCont=$('cCont').checked&&scan.contacts!==0,doSms=$('cSms').checked;
+  if(!jobs.length&&!doCont&&!doSms){P1.el.hidden=false;P1.finish(tr('Nic nie zaznaczono.','Nothing selected.'));return}
   await workStart('bStop1');
-  P1.start(jobs.reduce((s,j)=>s+j.size,0),jobs.length+(doCont?1:0));
+  P1.start(jobs.reduce((s,j)=>s+j.size,0),jobs.length+(doCont?1:0)+(doSms?1:0));
   log('--- '+tr('Kopia zapasowa','Backup')+' '+new Date().toLocaleString()+' → '+where);
-  let lastSave=performance.now(),contRes='';
+  let lastSave=performance.now(),contRes='',smsRes='';
   const save=async()=>{meta.files=[...fMap.values()];meta.wa=[...wMap.values()];meta.updated=new Date().toISOString();await L.writeText('backup.json',JSON.stringify(meta))};
   try{
     /* kontakty najpierw – szybkie i najważniejsze */
@@ -821,6 +830,10 @@ async function runBackup(){
         await L.writeText('contacts/contacts.vcf',vcf);meta.contacts={file:'contacts/contacts.vcf',count,date:new Date().toISOString()};P1.ok();
         contRes=tr('Kontakty: ','Contacts: ')+fmtN(count)+(how==='data'?tr(' (zapis uproszczony – bez zdjęć)',' (simplified – without photos)'):'');log(contRes)}
       catch(e){if(e.cancelled)throw e;P1.failed(0);contRes='<span class="err">'+tr('Kontakty: błąd – ','Contacts: error – ')+esc(e.message||e)+'</span>';log('! '+tr('Kontakty: ','Contacts: ')+(e.message||e))}}
+    if(doSms){P1.file(tr('SMS-y i połączenia (aplikacja pomocnicza)…','SMS and calls (helper app)…'));
+      try{const r=await backupPhoneData(L);meta.phoneApp=r;P1.ok();
+        smsRes=tr('SMS-y: ','SMS: ')+fmtN((r.sms||{}).count||0)+tr(', połączenia: ',', calls: ')+fmtN((r.calls||{}).count||0);log(smsRes)}
+      catch(e){if(e.cancelled)throw e;P1.failed(0);smsRes='<span class="err">'+tr('SMS-y i połączenia: błąd – ','SMS and calls: error – ')+esc(e.message||e)+'</span>';log('! '+(e.message||e))}}
     for(const j of jobs){
       if(cancelReq)throw new Cancelled();if(!adb)throw new Error(tr('telefon odłączony','phone disconnected'));
       P1.file(j.dev);
@@ -835,7 +848,7 @@ async function runBackup(){
       if(performance.now()-lastSave>15000){lastSave=performance.now();await save()}
     }
     await save();
-    const msg='<span class="okc">✔ '+tr('Kopia gotowa.','Backup complete.')+'</span> '+tr('Skopiowano ','Copied ')+fmtN(P1.n-P1.skip-P1.err)+tr(' plików (',' files (')+fmtB(P1.b)+')'+(P1.skip?tr(', pominięto ',', skipped ')+fmtN(P1.skip)+tr(' bez zmian',' unchanged'):'')+(P1.err?', <span class="err">'+tr('błędy: ','errors: ')+P1.err+tr(' – szczegóły w dzienniku',' – see the log')+'</span>':'')+'.'+(contRes?'<br>'+contRes:'')+'<br>'+tr('Folder: ','Folder: ')+'<span class="mono">'+esc(where)+'</span>';
+    const msg='<span class="okc">✔ '+tr('Kopia gotowa.','Backup complete.')+'</span> '+tr('Skopiowano ','Copied ')+fmtN(P1.n-P1.skip-P1.err)+tr(' plików (',' files (')+fmtB(P1.b)+')'+(P1.skip?tr(', pominięto ',', skipped ')+fmtN(P1.skip)+tr(' bez zmian',' unchanged'):'')+(P1.err?', <span class="err">'+tr('błędy: ','errors: ')+P1.err+tr(' – szczegóły w dzienniku',' – see the log')+'</span>':'')+'.'+(contRes?'<br>'+contRes:'')+(smsRes?'<br>'+smsRes:'')+'<br>'+tr('Folder: ','Folder: ')+'<span class="mono">'+esc(where)+'</span>';
     P1.finish(msg);log(tr('Kopia gotowa.','Backup complete.'));bk.prev={n:name,h:dh,m:meta};$('oCont').checked=true;renderDest();
   }catch(e){try{await save()}catch(x){}
     P1.finish(e.cancelled?'<span class="wrn">'+tr('Zatrzymano. To, co skopiowane, zostaje – kolejne uruchomienie dokończy kopię.','Stopped. What was copied stays – the next run will finish the backup.')+'</span>':'<span class="err">'+esc(e.message||e)+'</span>');
@@ -844,6 +857,66 @@ async function runBackup(){
 }
 $('bBackup').onclick=runBackup;
 $('bScan').onclick=()=>scanAll();
+
+/* ===== SMS i połączenia – aplikacja pomocnicza „Phone Backup by Paker” (Android) =====
+   Strona wgrywa APK, nadaje uprawnienia (pm grant) i uruchamia aplikację w trybie automatycznym:
+   am start ... --es auto backup|restore. Pliki wymienia przez folder aplikacji (Android/data/<pakiet>/files). */
+const HELPER='pl.paker.phonebackup',HELPER_VC=1,HDIR=SD+'/Android/data/'+HELPER+'/files';
+const noP={add(){}};
+async function helperEnsure(){
+  const out=await adb.shell('pm list packages --show-versioncode '+HELPER);
+  const vc=+((out.match(/versionCode:(\d+)/)||[])[1]||0);
+  if(vc<HELPER_VC){
+    let blob;
+    try{const r=await fetch('PhoneBackupByPaker.apk',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);blob=await r.blob()}
+    catch(e){throw new Error(tr('nie pobrano aplikacji pomocniczej (PhoneBackupByPaker.apk): ','could not download the helper app (PhoneBackupByPaker.apk): ')+(e.message||e))}
+    const tmp='/data/local/tmp/pbp.apk';
+    try{await (await getSync()).send(tmp,blob,Date.now()/1000,null,()=>cancelReq)}catch(e){await resetSync();throw e}
+    const r=(await adb.shell('pm install -r -g '+tmp+' 2>&1; rm -f '+tmp)).trim();
+    if(!/Success/.test(r))throw new Error(tr('instalacja aplikacji pomocniczej nie powiodła się: ','installing the helper app failed: ')+(r.split('\n').filter(Boolean).pop()||'?')+(/USER_RESTRICTED|INSTALL_CANCELED/.test(r)?' – '+tr('Xiaomi: włącz „Instaluj przez USB” w Opcjach programisty.','Xiaomi: turn on “Install via USB” in Developer options.'):''));
+  }
+  for(const p of ['READ_SMS','READ_CALL_LOG','WRITE_CALL_LOG','READ_CONTACTS'])await adb.shell('pm grant '+HELPER+' android.permission.'+p+' 2>&1');
+  /* jednorazowe uruchomienie tworzy folder files/ aplikacji */
+  await adb.shell('am start -n '+HELPER+'/.MainActivity >/dev/null 2>&1');await sleep(1200);
+}
+async function helperRun(mode,maxMs){
+  await adb.shell('rm -f '+HDIR+'/status.json');
+  const o=await adb.shell('am start -n '+HELPER+'/.MainActivity --es auto '+mode+' 2>&1');
+  if(/Error:|Exception/i.test(o))throw new Error(o.trim().split('\n').pop());
+  const t0=Date.now();
+  for(;;){
+    if(cancelReq)throw new Cancelled();if(!adb)throw new Error(tr('telefon odłączony','phone disconnected'));
+    await sleep(1500);
+    let j=null;try{j=JSON.parse((await adb.shell('cat '+HDIR+'/status.json 2>/dev/null')).trim())}catch(e){}
+    if(j&&(j.state==='done'||j.state==='error'))return j;
+    if(Date.now()-t0>maxMs)throw new Error(tr('aplikacja na telefonie nie odpowiedziała na czas – sprawdź ekran telefonu.','the app on the phone did not answer in time – check the phone screen.'));
+  }
+}
+async function backupPhoneData(L){
+  await helperEnsure();
+  log(tr('Aplikacja pomocnicza eksportuje SMS-y i połączenia na telefonie…','The helper app is exporting SMS and calls on the phone…'));
+  const j=await helperRun('backup',20*60*1000);
+  if(j.state!=='done'&&j.sms==null&&j.calls==null)throw new Error(tr('aplikacja zgłosiła błąd (sprawdź uprawnienia SMS i połączeń w ustawieniach aplikacji)','the app reported an error (check the SMS and call log permissions in the app settings)'));
+  const res={date:new Date().toISOString()};
+  for(const [k,f] of [['sms','sms.xml'],['calls','calls.xml']]){
+    if(j[k]==null)continue;
+    await pullFile(L,HDIR+'/export/'+f,'phone-data/'+f,0,noP);
+    res[k]={file:'phone-data/'+f,count:j[k]};
+  }
+  await adb.shell('rm -rf '+HDIR+'/export '+HDIR+'/status.json');
+  return res;
+}
+async function restorePhoneData(){
+  const m=rs.meta.phoneApp;
+  await helperEnsure();
+  await adb.shell('rm -rf '+HDIR+'/import; mkdir -p '+HDIR+'/import');
+  for(const k of ['calls','sms'])if(m[k])await pushFile(rs.dir,m[k].file,HDIR+'/import/'+k+'.xml',Date.now()/1000,noP);
+  log(tr('Na telefonie zatwierdź zmianę domyślnej aplikacji SMS (okno systemowe), potem aplikacja sama zaimportuje dane…','On the phone confirm the change of the default SMS app (system dialog); the app then imports the data by itself…'));
+  const j=await helperRun('restore',15*60*1000);
+  await adb.shell('rm -rf '+HDIR+'/import');
+  if(j.state!=='done')throw new Error(tr('aplikacja zgłosiła błąd – szczegóły w aplikacji na telefonie','the app reported an error – see the app on the phone'));
+  return j;
+}
 
 /* ===== Kontakty → vCard ===== */
 function parseRows(out,keys){
@@ -933,6 +1006,7 @@ function renderRestore(){
   $('rszFiles').textContent=fmtB(tot)+' · '+fmtN(cnt);$('rFiles').disabled=!groups.size;if(!groups.size)$('rFiles').checked=false;
   /* kontakty */
   $('rszCont').textContent=m.contacts?fmtN(m.contacts.count):tr('brak','none');$('rCont').disabled=!m.contacts;if(!m.contacts)$('rCont').checked=false;
+  const pa=m.phoneApp;$('rszSms').textContent=pa?fmtN((pa.sms||{}).count||0)+' SMS · '+fmtN((pa.calls||{}).count||0)+tr(' poł.',' calls'):tr('brak','none');$('rSms').disabled=!pa;if(!pa)$('rSms').checked=false;
   /* aplikacje */
   const apps=Object.entries(m.apps||{}).map(([pkg,a])=>({pkg,vc:a.vc,files:a.files,size:a.files.reduce((s,f)=>s+f[2],0)})).sort((a,b)=>a.pkg.localeCompare(b.pkg));
   const sel=apps.filter(a=>raSel.has(a.pkg));$('rszApps').textContent=fmtB(sel.reduce((s,a)=>s+a.size,0))+' · '+sel.length+'/'+apps.length;
@@ -967,8 +1041,8 @@ async function runRestore(){
   if($('rFiles').checked)for(const x of m.files||[])if(!rfSel.has(fileGroup(x[0])))jobs.push({kind:'f',dev:x[0],rel:x[1],size:x[2],mtime:x[3]});
   if($('rWa').checked)for(const x of m.wa||[])jobs.push({kind:'f',dev:waTarget(x[0]),rel:x[1],size:x[2],mtime:x[3]});
   const apps=$('rApps').checked?Object.entries(m.apps||{}).filter(([p])=>raSel.has(p)):[];
-  const doCont=$('rCont').checked&&m.contacts;
-  const total=jobs.length+apps.length+(doCont?1:0);
+  const doCont=$('rCont').checked&&m.contacts,doSms=$('rSms').checked&&m.phoneApp&&(m.phoneApp.sms||m.phoneApp.calls);
+  const total=jobs.length+apps.length+(doCont?1:0)+(doSms?1:0);
   if(!total){P2.el.hidden=false;P2.finish(tr('Nic nie zaznaczono.','Nothing selected.'));return}
   await workStart('bStop2');
   P2.start(jobs.reduce((s,j)=>s+j.size,0)+apps.reduce((s,[,a])=>s+a.files.reduce((t,f)=>t+f[2],0),0)+(doCont?0:0),total);
@@ -980,6 +1054,10 @@ async function runRestore(){
         const opened=await openVcf(target);
         res.push(tr('Kontakty: plik wgrany do Pobranych','Contacts: file copied to Download')+(opened?tr(' – na telefonie otworzył się import, wybierz konto i potwierdź.',' – the import opened on the phone, pick the account and confirm.'):tr(' – otwórz Kontakty → Ustawienia → Importuj i wybierz PhoneBackup_kontakty.vcf.',' – open Contacts → Settings → Import and pick PhoneBackup_kontakty.vcf.')))}
       catch(e){if(e.cancelled)throw e;P2.failed(0);res.push('<span class="err">'+tr('Kontakty: ','Contacts: ')+esc(e.message||e)+'</span>')}}
+    if(doSms){P2.file(tr('SMS-y i połączenia (aplikacja pomocnicza)…','SMS and calls (helper app)…'));
+      try{const r=await restorePhoneData();P2.ok();
+        res.push(tr('SMS-y i połączenia: przywrócone przez aplikację pomocniczą.','SMS and calls: restored by the helper app.')+(r.smsRestored?tr(' <b>Teraz oddaj domyślną aplikację SMS</b> (Phone Backup na telefonie → „Przywróć poprzednią aplikację SMS”).',' <b>Now hand the default SMS app back</b> (Phone Backup on the phone → “Switch back to the previous SMS app”).'):''))}
+      catch(e){if(e.cancelled)throw e;P2.failed(0);res.push('<span class="err">'+tr('SMS-y i połączenia: ','SMS and calls: ')+esc(e.message||e)+'</span>')}}
     for(const j of jobs){
       if(cancelReq)throw new Cancelled();if(!adb)throw new Error(tr('telefon odłączony','phone disconnected'));
       P2.file(j.dev);
