@@ -575,7 +575,14 @@ async function ensurePerm(h,mode){try{if((await h.queryPermission({mode}))==='gr
 
 /* ===== Co kopiujemy ===== */
 const SD='/sdcard';
-const FOLDERS=[['DCIM','Aparat (DCIM)','Camera (DCIM)'],['Pictures','Obrazy i zrzuty ekranu','Pictures and screenshots'],['Movies','Filmy','Movies'],['Download','Pobrane','Downloads'],['Documents','Dokumenty','Documents'],['Music','Muzyka','Music'],['Recordings','Nagrania','Recordings'],['MIUI/sound_recorder','Nagrania MIUI (dyktafon i rozmowy)','MIUI recordings (recorder and calls)'],['Sounds','Dźwięki i nagrania (starsze telefony)','Sounds and recordings (older phones)'],['Ringtones','Dzwonki','Ringtones']];
+let FOLDERS=[['DCIM','Aparat (DCIM)','Camera (DCIM)'],['Pictures','Obrazy i zrzuty ekranu','Pictures and screenshots'],['Movies','Filmy','Movies'],['Download','Pobrane','Downloads'],['Documents','Dokumenty','Documents'],['Music','Muzyka','Music'],['Recordings','Nagrania','Recordings'],['MIUI/sound_recorder','Nagrania MIUI (dyktafon i rozmowy)','MIUI recordings (recorder and calls)'],['Sounds','Dźwięki i nagrania (starsze telefony)','Sounds and recordings (older phones)'],['Ringtones','Dzwonki','Ringtones'],['Alarms','Alarmy','Alarms'],['Notifications','Dźwięki powiadomień','Notification sounds'],['Podcasts','Podcasty','Podcasts'],['Audiobooks','Audiobooki','Audiobooks'],['Books','Książki','Books'],['Voice Recorder','Dyktafon (Samsung)','Voice Recorder (Samsung)'],['Call','Nagrania rozmów','Call recordings'],['Telegram','Telegram','Telegram'],['Bluetooth','Odebrane przez Bluetooth','Received via Bluetooth']];
+const SKIP_ROOT=/^(Android|\.|LOST\.DIR$|data$|obb$)/i;
+/* wszystkie pozostałe foldery w głównym katalogu telefonu pokazujemy jako dodatkowe pozycje do zaznaczenia */
+async function discoverExtraFolders(){
+  try{const ents=await (await getSync()).list(SD);const known=new Set(FOLDERS.map(f=>f[0].split('/')[0]));
+    for(const e of ents){if((e.mode&S_IFMT)!==S_IFDIR||SKIP_ROOT.test(e.name)||known.has(e.name))continue;FOLDERS.push([e.name,'Inny folder: '+e.name,'Other folder: '+e.name]);known.add(e.name);fSelState[e.name]=false}}
+  catch(e){}
+}
 const WA=[['com.whatsapp',SD+'/Android/media/com.whatsapp/WhatsApp'],['com.whatsapp',SD+'/WhatsApp'],['com.whatsapp.w4b',SD+'/Android/media/com.whatsapp.w4b/WhatsApp Business'],['com.whatsapp.w4b',SD+'/WhatsApp Business']];
 const WA_PARTS=['Databases','Backups'];
 const waBase=root=>root.slice(root.lastIndexOf('/')+1);
@@ -651,6 +658,7 @@ async function scanAll(){
     await scanApps();renderScan();
     await scanContacts();renderScan();
     await scanWa();renderScan();
+    await discoverExtraFolders();renderScan();
     for(const [k] of FOLDERS){const f={files:[],size:0,done:false};scan.folders[k]=f;renderScan();
       let t=0;await walk(SD+'/'+k,fileOpts(),x=>{f.files.push(x);f.size+=x.size;if(performance.now()-t>400){t=performance.now();renderScan()}});f.done=true;renderScan()}
     $('connMsg').textContent=tr('Połączono. Zaznacz, co skopiować, i przejdź do kroku 3.','Connected. Choose what to copy and go to step 3.');
