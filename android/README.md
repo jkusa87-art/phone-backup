@@ -25,3 +25,11 @@ Własny klucz podpisu: skopiuj `keystore.properties.przyklad` do `keystore.prope
 ## Uwagi do Sklepu Play
 
 SMS i dziennik połączeń to uprawnienia ograniczone – Google wymaga formularza deklaracji i zgody na użycie jako aplikacja do kopii zapasowych. Wersja do instalacji ręcznej i przez stronę nie ma tego ograniczenia.
+
+## Kopia na koncie Google (Dysk Google)
+
+W sekcji „Gdzie zapisać” wybierz „Konto Google (Dysk Google)”. Aplikacja zapisuje całą kopię jako jeden plik ZIP i oddaje go
+Dyskowi Google (okno „Zapisz na Dysku” – wybierasz konto i folder). Na innym telefonie zaloguj to samo konto Google, stuknij
+„Wczytaj kopię z konta Google…” i wskaż ten plik ZIP w oknie wyboru plików (Dysk jest na liście). Aplikacja rozpakuje kopię
+i pozwoli ją przywrócić. Nie używa żadnych kluczy API ani bibliotek Google – wysyłkę robi aplikacja Dysk Google.
+Tymczasowe pliki (ZIP do wysłania i rozpakowana kopia) leżą w folderze aplikacji i są nadpisywane przy kolejnej kopii.
