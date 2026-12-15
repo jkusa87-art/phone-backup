@@ -21,6 +21,13 @@
         android:requestLegacyExternalStorage="true"
         android:theme="@style/AppTheme">
 
+        <!-- Wydaje system-owi (Dysk Google, Kontakty) pliki z folderu roboczego aplikacji, tylko do odczytu. -->
+        <provider
+            android:name=".FileShareProvider"
+            android:authorities="pl.paker.phonebackup.files"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
