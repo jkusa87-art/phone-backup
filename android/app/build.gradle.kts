@@ -22,8 +22,15 @@ android {
 
     // Wlasny klucz podpisu: android/keystore.properties (patrz keystore.properties.przyklad).
     // Bez niego wersja release jest podpisana kluczem testowym (debug) - dobra do instalacji recznej.
+    // W GitHub Actions klucz trafia do zmiennych PAKER_KS_FILE / PAKER_KS_PASS (alias "paker").
+    val envKs = System.getenv("PAKER_KS_FILE")
     signingConfigs {
-        if (ksFile.exists()) create("release") {
+        if (envKs != null) create("release") {
+            storeFile = file(envKs)
+            storePassword = System.getenv("PAKER_KS_PASS")
+            keyAlias = "paker"
+            keyPassword = System.getenv("PAKER_KS_PASS")
+        } else if (ksFile.exists()) create("release") {
             storeFile = file(ks.getProperty("storeFile"))
             storePassword = ks.getProperty("storePassword")
             keyAlias = ks.getProperty("keyAlias")
@@ -36,7 +43,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = if (ksFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            signingConfig = if (envKs != null || ksFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
     compileOptions {
