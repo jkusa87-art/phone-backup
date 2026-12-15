@@ -16,8 +16,8 @@ android {
         applicationId = "pl.paker.phonebackup"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 5
+        versionName = "1.2.2"
     }
 
     // Wlasny klucz podpisu: android/keystore.properties (patrz keystore.properties.przyklad).
