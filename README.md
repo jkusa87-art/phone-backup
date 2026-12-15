@@ -12,9 +12,10 @@
 - **Zdjęcia, filmy i pliki** – DCIM, Pictures, Movies, Download, Documents, Music, nagrania (Recordings, MIUI/sound_recorder) – do wybranego folderu na dysku. Kopia jest przyrostowa: kolejne uruchomienie kopiuje tylko nowe i zmienione pliki.
 - **Kontakty** – do pliku `.vcf` (systemowy eksport vCard, ze zdjęciami), przywracanie przez import `.vcf` na telefonie.
 - **Aplikacje** – pliki APK (base + split) pobranych aplikacji, instalacja na drugim telefonie (`pm install-create/write/commit`). **Bez danych aplikacji** – Android nie pozwala ich odczytać bez roota.
+- **SMS-y i historia połączeń** – przez małą aplikację pomocniczą na telefonie (patrz niżej): pliki `sms.xml` i `calls.xml` w formacie zgodnym z „SMS Backup & Restore”. Strona sama wgrywa aplikację kablem, nadaje uprawnienia i uruchamia ją. Przy przywracaniu **na telefonie trzeba zatwierdzić** chwilową zmianę domyślnej aplikacji SMS.
 - **WhatsApp** – lokalna kopia czatów (`Databases`, `Backups`) i opcjonalnie multimedia z `Android/media/com.whatsapp/WhatsApp`. Przywracanie: wgrać kopię, zanim pierwszy raz otworzysz WhatsAppa na nowym telefonie.
 
-Czego nie skopiuje: haseł (użyj synchronizacji Menedżera haseł Google lub eksportu CSV), danych aplikacji, SMS-ów i historii połączeń (planowane – przez aplikację pomocniczą).
+Czego nie skopiuje: haseł (użyj synchronizacji Menedżera haseł Google lub eksportu CSV), danych aplikacji, MMS-ów i RCS (zostają w kopii Google).
 
 ## Jak używać
 
@@ -25,6 +26,18 @@ Czego nie skopiuje: haseł (użyj synchronizacji Menedżera haseł Google lub ek
 5. Przywracanie: podłącz telefon docelowy, wskaż folder z kopią (z plikiem `backup.json`) i kliknij **Przywróć zaznaczone**.
 
 Telefony autoryzowane już w [Debloat Pro](https://jkusa87-art.github.io/debloat-pro/) nie pytają ponownie o zgodę – obie strony używają tego samego klucza ADB zapisanego w przeglądarce.
+
+## Aplikacja na Androida (osobna, bez komputera)
+
+Folder [`android/`](android/) to aplikacja **Phone Backup by Paker** (Kotlin, bez zewnętrznych bibliotek, APK ok. 55 KB) – ta sama, której strona używa do SMS-ów i połączeń, ale działająca też samodzielnie:
+
+- **kontakty** → `contacts.vcf`, **połączenia** → `calls.xml`, **SMS-y** → `sms.xml` (formaty zgodne z „SMS Backup & Restore”), **WhatsApp** → kopia folderów `Databases`, `Backups` (opcjonalnie `Media`),
+- zapis do `Pobrane/PhoneBackupByPaker/<model>_<data>` albo do dowolnego folderu (karta SD, chmura),
+- przywracanie z wybranego folderu, bez duplikatów; SMS-y wymagają chwilowego ustawienia aplikacji jako domyślnej do SMS.
+
+Gotowy plik: [`PhoneBackupByPaker.apk`](PhoneBackupByPaker.apk) (podpisany kluczem testowym – instalacja ręczna). Budowanie: `cd android && ./gradlew assembleRelease`.
+
+**WhatsApp:** pliki `msgstore*.crypt14/15` są zaszyfrowane kluczem WhatsAppa – aplikacja kopiuje je bez zmian, a po przywróceniu odczyta je sam WhatsApp (na ten sam numer). Czatów nie da się „podejrzeć” poza WhatsAppem. Na Androidzie 11+ system wymaga jednorazowego wskazania folderu `Android/media/com.whatsapp`.
 
 ## Jak to działa
 
