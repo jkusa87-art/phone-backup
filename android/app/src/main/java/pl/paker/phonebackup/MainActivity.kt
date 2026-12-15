@@ -50,7 +50,8 @@ class MainActivity : Activity() {
         const val RC_ROLE = 5
         const val RC_PERM = 6
         const val RC_GOOGLE = 7
-        const val VERSION = "1.2.2"
+        const val RC_ACCT = 8
+        const val VERSION = "1.3"
     }
 
     private lateinit var prefs: SharedPreferences
@@ -155,6 +156,7 @@ class MainActivity : Activity() {
         rbFolder.setOnCheckedChangeListener { _, _ -> updateDest() }
         rbGoogle.setOnCheckedChangeListener { _, _ -> updateDest() }
         updateDest()
+        if (intent?.getStringExtra("auto") == null) ui { consentFlow() }
 
         root.addView(card(Ui.LINE,
             section(tr("Zrób kopię", "Back up")),
@@ -270,6 +272,38 @@ class MainActivity : Activity() {
         )
     ) { try { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } catch (_: Throwable) {} }
 
+    // Jedno pytanie na starcie: "Tak" i aplikacja sama prosi Androida o kontakty, polaczenia i SMS-y oraz o folder WhatsAppa.
+    private fun consentFlow() {
+        val need = listOf(Manifest.permission.READ_CONTACTS, Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_SMS).filter { !has(it) }
+        val needWa = Build.VERSION.SDK_INT >= 30 && waSrcTree == null && !prefs.getBoolean("waAsked", false)
+        if (need.isEmpty() && !needWa) return
+        AlertDialog.Builder(this)
+            .setTitle(tr("Zgoda na dostęp", "Access consent"))
+            .setMessage(tr(
+                "Żeby zrobić i przywrócić kopię, aplikacja potrzebuje Twojej zgody na:\n• kontakty\n• historię połączeń\n• SMS-y\n• czaty WhatsApp (wskażesz folder)\n\nDane zostają na telefonie albo trafiają tam, gdzie sam wskażesz. Zezwolić?",
+                "To back up and restore, the app needs your consent for:\n• contacts\n• call history\n• SMS\n• WhatsApp chats (you pick the folder)\n\nData stays on the phone or goes where you choose. Allow?"
+            ))
+            .setPositiveButton(tr("Tak, zezwalam", "Yes, allow")) { _, _ ->
+                pending = { afterConsent(needWa) }
+                permAsked = true
+                if (need.isEmpty()) { permAsked = false; val p = pending; pending = null; p?.invoke() }
+                else requestPermissions(need.toTypedArray(), RC_PERM)
+            }
+            .setNegativeButton(tr("Nie teraz", "Not now"), null)
+            .show()
+    }
+
+    private fun afterConsent(needWa: Boolean) {
+        permAsked = false
+        if (needWa) {
+            prefs.edit().putBoolean("waAsked", true).apply()
+            pending = { smsCheck() }
+            startActivityForResult(treeIntent(waInitial()), RC_WA_SRC)
+        } else smsCheck()
+    }
+
+    private fun smsCheck() { if (!has(Manifest.permission.READ_SMS)) smsHelp() }
+
     private fun has(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
     private fun ensurePerms(perms: List<String>, then: () -> Unit): Boolean {
@@ -328,6 +362,11 @@ class MainActivity : Activity() {
                 persist(uri); restoreTree = uri; restoreSrc = TreeSource(this, uri); scanRestore()
             }
             RC_GOOGLE -> if (ok && uri != null) loadZip(uri)
+            RC_ACCT -> {
+                val name = data?.getStringExtra(android.accounts.AccountManager.KEY_ACCOUNT_NAME)
+                if (ok && name != null) { googleAccount = name; val p = pending; pending = null; p?.invoke() }
+                else { pending = null; log(tr("Nie wybrano konta Google.", "No Google account chosen.")) }
+            }
             RC_ROLE -> {
                 if (!isDefaultSms()) {
                     cbRSms.isChecked = false
@@ -341,17 +380,33 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------- konto Google (Dysk Google)
 
     /** Oddaje gotowy ZIP Dyskowi Google (okno „Zapisz na Dysku”: konto i folder wybiera uzytkownik). */
+    private var googleAccount: String? = null
+
+    /** Systemowe okno wyboru konta: konta Google z telefonu albo "Dodaj konto" (logowanie innym kontem odbywa sie w oknie Androida). */
+    private fun chooseGoogleAccount(next: () -> Unit) {
+        pending = next
+        @Suppress("DEPRECATION")
+        val i = android.accounts.AccountManager.newChooseAccountIntent(
+            null, null, arrayOf("com.google"), true,
+            tr("Na które konto Google zapisać kopię? Możesz też dodać inne konto.", "Which Google account should the backup go to? You can also add another account."),
+            null, null, null
+        )
+        try { startActivityForResult(i, RC_ACCT) } catch (e: Exception) { pending = null; log("✗ " + e.message) }
+    }
+
     private fun shareZip(f: File) {
         val u = shareUri(this, f) ?: return
         val send = Intent(Intent.ACTION_SEND).setType("application/zip")
             .putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, f.name)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        googleAccount?.let { send.putExtra("authAccount", it).putExtra("android.intent.extra.EMAIL", arrayOf(it)) }
         send.clipData = android.content.ClipData.newRawUri(f.name, u)
+        val acct = googleAccount; googleAccount = null // przy nastepnej kopii pytamy o konto od nowa
         dialog(
             tr("Kopia gotowa – zapisz ją na Dysku Google", "Backup ready – save it to Google Drive"),
             tr(
-                "Plik ma ${f.length() / 1048576} MB. Na następnym ekranie (Zapisz na Dysku) wybierz konto Google i folder, potem stuknij Zapisz. Na innym telefonie wczytasz go z tego samego konta przyciskiem „Wczytaj kopię z konta Google”.",
-                "The file is ${f.length() / 1048576} MB. On the next screen (Save to Drive) choose the Google account and folder, then tap Save. On another phone load it from the same account with “Load backup from Google account”."
+                "Wybrane konto: ${acct ?: "-"}. Plik ma ${f.length() / 1048576} MB. Na następnym ekranie (Zapisz na Dysku) wybierz konto Google i folder, potem stuknij Zapisz. Na innym telefonie wczytasz go z tego samego konta przyciskiem „Wczytaj kopię z konta Google”.",
+                "Chosen account: ${acct ?: "-"}. The file is ${f.length() / 1048576} MB. On the next screen (Save to Drive) choose the Google account and folder, then tap Save. On another phone load it from the same account with “Load backup from Google account”."
             )
         ) {
             try { startActivity(Intent(send).setPackage("com.google.android.apps.docs")) }
@@ -362,7 +417,9 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun pickGoogleZip() {
+    private fun pickGoogleZip() { chooseGoogleAccount { pickGoogleZip2() } }
+
+    private fun pickGoogleZip2() {
         val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
             .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
         try { startActivityForResult(i, RC_GOOGLE) } catch (e: Exception) { log("✗ " + e.message) }
@@ -426,6 +483,7 @@ class MainActivity : Activity() {
                 log(tr("Nie znaleziono folderu WhatsAppa – pomijam.", "WhatsApp folder not found – skipping."))
             }
         }
+        if (rbGoogle.isChecked && googleAccount == null) { chooseGoogleAccount { onBackupClick() }; return }
         val folder = (Build.MODEL ?: "phone").replace(Regex("[^A-Za-z0-9._-]"), "_") + "_" + SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())
         if (rbGoogle.isChecked) {
             val dir = File(workDir(this), "share"); dir.deleteRecursively(); dir.mkdirs()
