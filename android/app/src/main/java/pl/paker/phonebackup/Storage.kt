@@ -38,12 +38,12 @@ fun mimeFor(name: String): String {
 
 fun join(a: String, b: String) = if (a.isEmpty()) b else "$a/$b"
 
-class FileSource(private val root: File) : Source {
+class FileSource(private val root: File, private val ctx: Context? = null) : Source {
     override fun list(dir: String): List<Entry> =
         File(root, dir).listFiles()?.map { Entry(it.name, it.isDirectory, if (it.isFile) it.length() else 0L) } ?: emptyList()
 
     override fun open(path: String): InputStream? = File(root, path).takeIf { it.isFile }?.let { FileInputStream(it) }
-    override fun uri(path: String): Uri? = File(root, path).takeIf { it.exists() }?.let { Uri.fromFile(it) }
+    override fun uri(path: String): Uri? = File(root, path).takeIf { it.exists() }?.let { f -> ctx?.let { shareUri(it, f) } ?: Uri.fromFile(f) }
     override fun exists(path: String) = File(root, path).exists()
 }
 

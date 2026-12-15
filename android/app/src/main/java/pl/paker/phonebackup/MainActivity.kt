@@ -49,7 +49,8 @@ class MainActivity : Activity() {
         const val RC_WA_DST = 4
         const val RC_ROLE = 5
         const val RC_PERM = 6
-        const val VERSION = "1.0"
+        const val RC_GOOGLE = 7
+        const val VERSION = "1.2"
     }
 
     private lateinit var prefs: SharedPreferences
@@ -60,6 +61,8 @@ class MainActivity : Activity() {
     private lateinit var cbWaMedia: CheckBox
     private lateinit var rbDownloads: RadioButton
     private lateinit var rbFolder: RadioButton
+    private lateinit var rbGoogle: RadioButton
+    private lateinit var btnGoogleRestore: Button
     private lateinit var tvDest: TextView
     private lateinit var btnBackup: Button
     private lateinit var tvStatus: TextView
@@ -85,21 +88,37 @@ class MainActivity : Activity() {
     @Volatile private var busy = false
     private var wake: PowerManager.WakeLock? = null
 
-    // ---------------------------------------------------------------- UI
+    // ---------------------------------------------------------------- UI (wyglad rodziny Paker: kremowe tlo, biale karty, pomaranczowy akcent)
 
-    private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
+    private fun dp(n: Int) = Ui.dp(this, n)
 
-    private fun text(s: String, size: Float = 15f, bold: Boolean = false, color: Int = 0xFF212121.toInt()) =
+    private fun text(s: String, size: Float = 15f, bold: Boolean = false, color: Int = Ui.INK) =
         TextView(this).apply {
             this.text = s; textSize = size; setTextColor(color)
             if (bold) setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, dp(4), 0, dp(4))
+            setPadding(0, dp(3), 0, dp(3))
         }
 
-    private fun check(s: String, on: Boolean = true) = CheckBox(this).apply { text = s; isChecked = on; textSize = 15f }
+    private fun muted(s: String, size: Float = 13f) = text(s, size, false, Ui.MUTED)
 
-    private fun button(s: String, f: () -> Unit) = Button(this).apply {
-        text = s; isAllCaps = false; setOnClickListener { f() }
+    private fun check(s: String, on: Boolean = true) = CheckBox(this).apply { text = s; isChecked = on; textSize = 15f; Ui.tint(this) }
+
+    private fun radio(s: String, on: Boolean) = RadioButton(this).apply { text = s; isChecked = on; textSize = 15f; id = View.generateViewId(); Ui.tint(this) }
+
+    private fun button(s: String, primary: Boolean = false, f: () -> Unit) = Button(this).apply {
+        text = s; setOnClickListener { f() }
+        Ui.styleButton(this@MainActivity, this, primary)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(46)).apply { topMargin = dp(8) }
+    }
+
+    private fun section(title: String) = text(title, 18f, true).apply { setPadding(0, 0, 0, dp(4)) }
+
+    private fun card(stroke: Int = Ui.LINE, vararg v: View) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(14), dp(12), dp(14), dp(14))
+        background = Ui.round(this@MainActivity, Ui.CARD, 16, stroke)
+        v.forEach { addView(it) }
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,69 +127,91 @@ class MainActivity : Activity() {
         getExternalFilesDir(null) // tworzy folder files/ (dla trybu automatycznego z komputera)
         destTree = prefs.getString("destTree", null)?.let { Uri.parse(it) }
 
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(24)) }
-        root.addView(text("Phone Backup by Paker", 22f, true, 0xFF1565C0.toInt()))
-        root.addView(text(tr(
-            "Kopia i przywracanie kontaktów, połączeń, SMS-ów i czatów WhatsApp. Dane zostają na telefonie i w wybranym przez Ciebie miejscu – nic nie jest wysyłane do internetu.",
-            "Back up and restore contacts, calls, SMS and WhatsApp chats. Data stays on the phone and in the place you choose – nothing is sent to the internet."), 14f))
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(24)) }
+
+        // ---- naglowek (jak w Menedzerze Paker: biala karta z pomaranczowa ramka)
+        root.addView(card(Ui.ACCENT,
+            text("Phone Backup by Paker", 20f, true),
+            muted("v$VERSION", 13f),
+            muted(tr(
+                "Kopia i przywracanie kontaktów, połączeń, SMS-ów i czatów WhatsApp. Dane zostają na telefonie, w wybranym przez Ciebie miejscu albo na Twoim koncie Google.",
+                "Back up and restore contacts, calls, SMS and WhatsApp chats. Data stays on the phone, in the place you choose or in your Google account."), 13f)
+        ).apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(4) })
 
         // ---- kopia
-        root.addView(text(tr("Zrób kopię", "Back up"), 18f, true).apply { setPadding(0, dp(16), 0, dp(4)) })
         cbContacts = check(tr("Kontakty (.vcf)", "Contacts (.vcf)"))
         cbCalls = check(tr("Historia połączeń", "Call log"))
         cbSms = check(tr("SMS-y (bez MMS)", "SMS (no MMS)"))
         cbWa = check(tr("Czaty WhatsApp (baza i kopie)", "WhatsApp chats (database and backups)"))
-        cbWaMedia = check(tr("  + zdjęcia, filmy i notatki głosowe z WhatsAppa (duże!)", "  + WhatsApp photos, videos and voice notes (big!)"), false)
-        listOf(cbContacts, cbCalls, cbSms, cbWa, cbWaMedia).forEach { root.addView(it) }
-        root.addView(text(tr(
-            "WhatsApp: przed kopią otwórz WhatsApp → Ustawienia → Czaty → Kopia zapasowa czatów → Utwórz kopię (lokalną).",
-            "WhatsApp: before the backup open WhatsApp → Settings → Chats → Chat backup → Back up (local)."), 13f, false, 0xFF616161.toInt()))
-
-        root.addView(text(tr("Gdzie zapisać", "Where to save"), 15f, true).apply { setPadding(0, dp(10), 0, 0) })
-        val rg = RadioGroup(this)
-        rbDownloads = RadioButton(this).apply { text = tr("Pobrane / PhoneBackupByPaker (łatwo pobrać kablem)", "Downloads / PhoneBackupByPaker (easy to pull over cable)"); isChecked = destTree == null; id = View.generateViewId() }
-        rbFolder = RadioButton(this).apply { text = tr("Wybrany folder (np. karta SD, chmura)", "Chosen folder (e.g. SD card, cloud)"); isChecked = destTree != null; id = View.generateViewId() }
-        rg.addView(rbDownloads); rg.addView(rbFolder)
-        root.addView(rg)
-        tvDest = text("", 13f, false, 0xFF616161.toInt())
-        root.addView(tvDest)
-        root.addView(button(tr("Wybierz folder zapisu…", "Choose save folder…")) {
-            startActivityForResult(treeIntent(null), RC_DEST)
-        })
+        cbWaMedia = check(tr("+ zdjęcia, filmy i notatki głosowe z WhatsAppa (duże!)", "+ WhatsApp photos, videos and voice notes (big!)"), false)
+            .apply { setPadding(dp(28), paddingTop, paddingRight, paddingBottom) }
+        rbDownloads = radio(tr("Pobrane / PhoneBackupByPaker (łatwo pobrać kablem)", "Downloads / PhoneBackupByPaker (easy to pull over cable)"), destTree == null)
+        rbFolder = radio(tr("Wybrany folder (np. karta SD, chmura)", "Chosen folder (e.g. SD card, cloud)"), destTree != null)
+        rbGoogle = radio(tr("Konto Google (Dysk Google) – jeden plik ZIP", "Google account (Google Drive) – one ZIP file"), false)
+        val rg = RadioGroup(this).apply { addView(rbDownloads); addView(rbFolder); addView(rbGoogle) }
+        tvDest = muted("")
+        btnBackup = button(tr("Zrób kopię zapasową", "Back up now"), true) { onBackupClick() }
+        tvStatus = text("", 14f, true, Ui.ACCENT)
         rbFolder.setOnCheckedChangeListener { _, _ -> updateDest() }
+        rbGoogle.setOnCheckedChangeListener { _, _ -> updateDest() }
         updateDest()
 
-        btnBackup = button(tr("Zrób kopię zapasową", "Back up now")) { onBackupClick() }
-        root.addView(btnBackup)
-        tvStatus = text("", 14f, true, 0xFF1565C0.toInt())
-        root.addView(tvStatus)
+        root.addView(card(Ui.LINE,
+            section(tr("Zrób kopię", "Back up")),
+            cbContacts, cbCalls, cbSms, cbWa, cbWaMedia,
+            muted(tr(
+                "WhatsApp: przed kopią otwórz WhatsApp → Ustawienia → Czaty → Kopia zapasowa czatów → Utwórz kopię (lokalną).",
+                "WhatsApp: before the backup open WhatsApp → Settings → Chats → Chat backup → Back up (local).")),
+            text(tr("Gdzie zapisać", "Where to save"), 15f, true).apply { setPadding(0, dp(12), 0, 0) },
+            rg, tvDest,
+            button(tr("Wybierz folder zapisu…", "Choose save folder…")) { startActivityForResult(treeIntent(null), RC_DEST) },
+            btnBackup, tvStatus
+        ))
 
         // ---- przywracanie
-        root.addView(text(tr("Przywróć", "Restore"), 18f, true).apply { setPadding(0, dp(20), 0, dp(4)) })
         btnPickRestore = button(tr("Wybierz folder z kopią…", "Choose the backup folder…")) {
             startActivityForResult(treeIntent(null), RC_RESTORE)
         }
-        root.addView(btnPickRestore)
-        tvRestoreInfo = text("", 13f, false, 0xFF616161.toInt())
-        root.addView(tvRestoreInfo)
+        btnGoogleRestore = button(tr("Wczytaj kopię z konta Google…", "Load backup from Google account…")) { pickGoogleZip() }
+        tvRestoreInfo = muted("")
         cbRContacts = check(tr("Kontakty", "Contacts")).apply { isEnabled = false }
         cbRCalls = check(tr("Historia połączeń", "Call log")).apply { isEnabled = false }
         cbRSms = check(tr("SMS-y (na chwilę ustawi tę aplikację jako domyślną do SMS)", "SMS (briefly sets this app as the default SMS app)")).apply { isEnabled = false }
         cbRWa = check(tr("Czaty WhatsApp", "WhatsApp chats")).apply { isEnabled = false }
-        listOf(cbRContacts, cbRCalls, cbRSms, cbRWa).forEach { root.addView(it) }
-        btnRestore = button(tr("Przywróć zaznaczone", "Restore selected")) { onRestoreClick() }.apply { isEnabled = false }
-        root.addView(btnRestore)
+        btnRestore = button(tr("Przywróć zaznaczone", "Restore selected"), true) { onRestoreClick() }.apply { isEnabled = false }
         btnDefaultBack = button(tr("Przywróć poprzednią aplikację SMS", "Switch back to the previous SMS app")) { giveBackSms() }.apply { visibility = View.GONE }
-        root.addView(btnDefaultBack)
-        root.addView(text(tr(
-            "Duplikaty są pomijane – można przywracać wielokrotnie. Podczas przywracania SMS-ów ta aplikacja jest domyślną aplikacją SMS i nie odbiera nowych wiadomości, więc zrób to szybko i od razu oddaj domyślną aplikację.",
-            "Duplicates are skipped – restoring twice is safe. While SMS are restored this app is the default SMS app and does not receive new messages, so do it quickly and hand the role back right away."), 12f, false, 0xFF616161.toInt()))
+        root.addView(card(Ui.LINE,
+            section(tr("Przywróć", "Restore")),
+            muted(tr(
+                "Kopię wskaż z folderu na telefonie albo wczytaj z Dysku Google – na innym telefonie zaloguj to samo konto Google.",
+                "Pick the backup from a folder on the phone or load it from Google Drive – on another phone sign in to the same Google account.")),
+            btnPickRestore, btnGoogleRestore, tvRestoreInfo,
+            cbRContacts, cbRCalls, cbRSms, cbRWa, btnRestore, btnDefaultBack,
+            muted(tr(
+                "Duplikaty są pomijane – można przywracać wielokrotnie. Podczas przywracania SMS-ów ta aplikacja jest domyślną aplikacją SMS i nie odbiera nowych wiadomości, więc zrób to szybko i od razu oddaj domyślną aplikację.",
+                "Duplicates are skipped – restoring twice is safe. While SMS are restored this app is the default SMS app and does not receive new messages, so do it quickly and hand the role back right away."), 12f)
+                .apply { setPadding(0, dp(8), 0, 0) }
+        ))
 
-        tvLog = text("", 12f, false, 0xFF424242.toInt()).apply { typeface = Typeface.MONOSPACE; setPadding(0, dp(16), 0, 0) }
+        tvLog = text("", 12f, false, Ui.MUTED).apply { typeface = Typeface.MONOSPACE; setPadding(dp(4), dp(14), dp(4), 0) }
         root.addView(tvLog)
-        root.addView(text("GPL-3.0 · © 2026 jkusa87-art · v$VERSION", 11f, false, 0xFF9E9E9E.toInt()).apply { gravity = Gravity.CENTER })
+        root.addView(text("GPL-3.0 · © 2026 jkusa87-art", 11f, false, 0xFF9A9A9F.toInt()).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
 
-        setContentView(ScrollView(this).apply { addView(root) })
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(Ui.BG); clipToPadding = false; isVerticalScrollBarEnabled = false
+            addView(root)
+            setOnApplyWindowInsetsListener { v, insets ->
+                if (Build.VERSION.SDK_INT >= 30) {
+                    val i = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                    v.setPadding(i.left, i.top, i.right, i.bottom)
+                } else {
+                    @Suppress("DEPRECATION")
+                    v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+                }
+                insets
+            }
+        }
+        setContentView(scroll)
         handleAuto(intent)
     }
 
@@ -181,8 +222,14 @@ class MainActivity : Activity() {
     }
 
     private fun updateDest() {
-        tvDest.text = if (destTree != null) tr("Wybrany folder: ", "Chosen folder: ") + (destTree?.lastPathSegment ?: "")
-        else tr("Folder zapisu: Pobrane/PhoneBackupByPaker/<model>_<data>", "Save folder: Downloads/PhoneBackupByPaker/<model>_<date>")
+        tvDest.text = when {
+            rbGoogle.isChecked -> tr(
+                "Cała kopia powstanie jako jeden plik ZIP. Po zakończeniu wybierzesz Dysk Google, konto (to zalogowane na tym telefonie lub inne) i folder.",
+                "The whole backup becomes one ZIP file. When it is ready you choose Google Drive, the account (the one signed in on this phone or another) and the folder."
+            )
+            destTree != null -> tr("Wybrany folder: ", "Chosen folder: ") + (destTree?.lastPathSegment ?: "")
+            else -> tr("Folder zapisu: Pobrane/PhoneBackupByPaker/<model>_<data>", "Save folder: Downloads/PhoneBackupByPaker/<model>_<date>")
+        }
     }
 
     private fun ui(f: () -> Unit) = runOnUiThread(f)
@@ -269,6 +316,7 @@ class MainActivity : Activity() {
             RC_RESTORE -> if (ok && uri != null) {
                 persist(uri); restoreTree = uri; restoreSrc = TreeSource(this, uri); scanRestore()
             }
+            RC_GOOGLE -> if (ok && uri != null) loadZip(uri)
             RC_ROLE -> {
                 if (!isDefaultSms()) {
                     cbRSms.isChecked = false
@@ -277,6 +325,56 @@ class MainActivity : Activity() {
                 pending?.let { pending = null; it() }
             }
         }
+    }
+
+    // ---------------------------------------------------------------- konto Google (Dysk Google)
+
+    /** Oddaje gotowy ZIP Dyskowi Google (okno „Zapisz na Dysku”: konto i folder wybiera uzytkownik). */
+    private fun shareZip(f: File) {
+        val u = shareUri(this, f) ?: return
+        val send = Intent(Intent.ACTION_SEND).setType("application/zip")
+            .putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, f.name)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        send.clipData = android.content.ClipData.newRawUri(f.name, u)
+        dialog(
+            tr("Kopia gotowa – zapisz ją na Dysku Google", "Backup ready – save it to Google Drive"),
+            tr(
+                "Plik ma ${f.length() / 1048576} MB. Na następnym ekranie (Zapisz na Dysku) wybierz konto Google i folder, potem stuknij Zapisz. Na innym telefonie wczytasz go z tego samego konta przyciskiem „Wczytaj kopię z konta Google”.",
+                "The file is ${f.length() / 1048576} MB. On the next screen (Save to Drive) choose the Google account and folder, then tap Save. On another phone load it from the same account with “Load backup from Google account”."
+            )
+        ) {
+            try { startActivity(Intent(send).setPackage("com.google.android.apps.docs")) }
+            catch (_: Exception) {
+                try { startActivity(Intent.createChooser(send, tr("Zapisz kopię…", "Save the backup…"))) }
+                catch (e: Exception) { log("✗ " + e.message) }
+            }
+        }
+    }
+
+    private fun pickGoogleZip() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+        try { startActivityForResult(i, RC_GOOGLE) } catch (e: Exception) { log("✗ " + e.message) }
+    }
+
+    /** Rozpakowuje wybrany ZIP (np. z Dysku Google) i pokazuje, co jest w kopii. */
+    private fun loadZip(uri: Uri) {
+        if (busy) return
+        Thread {
+            setBusy(true)
+            try {
+                status(tr("Wczytuję kopię…", "Loading the backup…"))
+                val dir = File(workDir(this), "unzipped")
+                val n = (contentResolver.openInputStream(uri) ?: throw java.io.IOException("openInputStream")).use { ins ->
+                    unzipTo(ins, dir) { c -> if (c % 20 == 0) status(tr("Rozpakowano plików: ", "Files unpacked: ") + c) }
+                }
+                ui { restoreSrc = FileSource(dir, this); scanRestore() }
+                status(tr("Wczytano ($n plików).", "Loaded ($n files)."))
+            } catch (e: Throwable) {
+                log("✗ " + tr("Nie udało się wczytać kopii: ", "Could not load the backup: ") + (e.message ?: e.javaClass.simpleName))
+                status("")
+            } finally { setBusy(false) }
+        }.start()
     }
 
     private fun isDefaultSms() = Telephony.Sms.getDefaultSmsPackage(this) == packageName
@@ -318,6 +416,15 @@ class MainActivity : Activity() {
             }
         }
         val folder = (Build.MODEL ?: "phone").replace(Regex("[^A-Za-z0-9._-]"), "_") + "_" + SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())
+        if (rbGoogle.isChecked) {
+            val dir = File(workDir(this), "share"); dir.deleteRecursively(); dir.mkdirs()
+            val zipFile = File(dir, "PhoneBackupByPaker_$folder.zip")
+            val zs = try { ZipSink(zipFile) } catch (e: Exception) { log("✗ " + e.message); return }
+            permAsked = false
+            tvLog.text = ""
+            Thread { performBackup(zs, tr("konto Google (plik ZIP)", "Google account (ZIP file)"), o, wa, null) { zs.finish(); shareZip(zipFile) } }.start()
+            return
+        }
         val sink: Sink
         val label: String
         if (rbFolder.isChecked && destTree != null) {
@@ -352,7 +459,7 @@ class MainActivity : Activity() {
         return null
     }
 
-    fun performBackup(sink: Sink, label: String, o: Opts, wa: Pair<String, Source>?, statusFile: File?) {
+    fun performBackup(sink: Sink, label: String, o: Opts, wa: Pair<String, Source>?, statusFile: File?, finish: (() -> Unit)? = null) {
         setBusy(true)
         val man = JSONObject()
         man.put("app", "Phone Backup by Paker").put("version", VERSION)
@@ -399,7 +506,8 @@ class MainActivity : Activity() {
             statusFile?.writeText(JSONObject(man.toString()).put("state", if (errors == 0) "done" else "error").toString())
             status(tr("Gotowe. ", "Done. ") + label)
             log("→ $label")
-            if (statusFile == null) dialog(
+            if (finish != null) finish()
+            else if (statusFile == null) dialog(
                 if (errors == 0) tr("Kopia gotowa", "Backup finished") else tr("Kopia z błędami", "Backup finished with errors"),
                 label
             )
