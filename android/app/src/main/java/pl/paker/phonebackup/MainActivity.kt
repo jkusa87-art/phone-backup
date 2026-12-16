@@ -51,7 +51,7 @@ class MainActivity : Activity() {
         const val RC_PERM = 6
         const val RC_GOOGLE = 7
         const val RC_ACCT = 8
-        const val VERSION = "1.3"
+        const val VERSION = "1.3.1"
     }
 
     private lateinit var prefs: SharedPreferences
