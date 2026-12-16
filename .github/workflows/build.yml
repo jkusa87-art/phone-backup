@@ -23,7 +23,7 @@ jobs:
         run: |
           SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0"
       - name: Klucz rodziny Paker
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
