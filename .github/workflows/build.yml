@@ -2,7 +2,7 @@ name: Android
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'test-*']
     paths: ['android/**', '.github/workflows/build.yml']
     tags: ['v*']
   workflow_dispatch:
