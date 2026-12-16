@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Phone Backup by Paker – kopia zapasowa Androida przez debugowanie USB (ADB)</title>
-<meta name="description" content="Phone Backup by Paker – kopia zdjęć, plików, kontaktów, aplikacji (APK) i WhatsAppa z Androida na dysk komputera przez debugowanie USB (ADB), prosto z przeglądarki, bez instalowania programów. Darmowe, bez reklam.">
+<meta name="description" content="Phone Backup by Paker – kopia zdjęć, plików, kontaktów, aplikacji (APK) i WhatsAppa z Androida na dysk komputera przez debugowanie USB (ADB), prosto z przeglądarki, bez instalowania programów. Darmowe.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23c8371e%27/%3E%3Crect x=%2218%27 y=%2710%27 width=%2228%27 height=%2744%27 rx=%275%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%275%27/%3E%3Cpath d=%27M32 22v18m-8-8 8 8 8-8%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%275%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -293,7 +293,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
   <details class="brand"><summary data-t="logS">Dziennik operacji</summary><div><pre id="log"></pre></div></details>
 </div></section>
 
-<footer><div class="wrap"><span data-t="foot">Phone Backup by Paker. Darmowy, bez reklam, bez zbierania danych – wszystko dzieje się między przeglądarką a telefonem. Klucz ADB jest zapisany w tej przeglądarce (wspólny z Debloat Pro).</span> © 2026 jkusa87-art · <span data-t="lic">Licencja</span> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/jkusa87-art/phone-backup" data-t="src">Kod źródłowy</a> · <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" data-t="howtoF">Instrukcja dla początkujących</a> · <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro for Android by Paker</a></div></footer>
+<footer><div class="wrap"><span data-t="foot">Phone Backup by Paker. Darmowy – wszystko dzieje się między przeglądarką a telefonem. Klucz ADB jest zapisany w tej przeglądarce (wspólny z Debloat Pro).</span> © 2026 jkusa87-art · <span data-t="lic">Licencja</span> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/jkusa87-art/phone-backup" data-t="src">Kod źródłowy</a> · <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" data-t="howtoF">Instrukcja dla początkujących</a> · <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro for Android by Paker</a></div></footer>
 
 <script>
 let lang='pl';try{lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('paker.backup.lang')||((navigator.language||'').toLowerCase().startsWith('pl')?'pl':'en')}catch(e){}
@@ -356,7 +356,7 @@ i4c:'Contacts: if the import does not open by itself, open <b class="path">Conta
 h5:'What this version can’t copy',
 lim:'<li><b>Passwords</b> – Android does not allow reading them over USB. Use Google Password Manager sync (same account on the new phone) or export them manually: <b class="path">Google settings → Password Manager → Settings → Export passwords</b> (a CSV file – keep it safe and delete it after importing).</li><li><b>App data</b> (sign-ins, settings, game progress) – not accessible without root. Only the apps themselves are copied.</li><li><b>MMS, RCS and message attachments</b> – the helper app copies only SMS text. WhatsApp photos are in the WhatsApp backup, while MMS and RCS (Google Messages) stay in the Google backup (<b class="path">Settings → Google → Backup</b>).</li><li><b>WhatsApp with end-to-end encryption</b> (<span class="mono">.crypt15</span> files) – the backup is transferred, but when restoring WhatsApp asks for the password or 64-digit key. Without it the chats cannot be read. It can only be restored to the same phone number.</li><li><b>Data in other apps’ <span class="mono">Android/data</span> folders</b> – not copied.</li>',
 logS:'Operation log',
-foot:'Phone Backup by Paker. Free, no ads, no data collection – everything happens between the browser and the phone. The ADB key is stored in this browser (shared with Debloat Pro).',
+foot:'Phone Backup by Paker. Free – everything happens between the browser and the phone. The ADB key is stored in this browser (shared with Debloat Pro).',
 lic:'Licence',src:'Source code',howto:'<b>First time?</b> <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" target="_blank" rel="noopener">Step-by-step guide with screenshots (Polish) ↗</a>',howtoF:'Beginner’s guide (Polish)'
 };
 const PL={};document.querySelectorAll('[data-t]').forEach(e=>PL[e.dataset.t]=e.innerHTML);
