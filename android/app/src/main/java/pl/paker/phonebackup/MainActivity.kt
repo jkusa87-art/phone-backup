@@ -202,6 +202,12 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply {
             setBackgroundColor(Ui.BG); clipToPadding = false; isVerticalScrollBarEnabled = false
             addView(root)
+        }
+        // przewijana treść, a pod nią baner z innymi programami Paker
+        val frame = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BG)
+            addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(PakerAds.view(this@MainActivity, "phone-backup"))
             setOnApplyWindowInsetsListener { v, insets ->
                 if (Build.VERSION.SDK_INT >= 30) {
                     val i = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
@@ -213,7 +219,7 @@ class MainActivity : Activity() {
                 insets
             }
         }
-        setContentView(scroll)
+        setContentView(frame)
         handleAuto(intent)
     }
 
