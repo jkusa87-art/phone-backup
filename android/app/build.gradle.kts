@@ -10,14 +10,14 @@ val ks = Properties().apply { if (ksFile.exists()) ksFile.inputStream().use { lo
 
 android {
     namespace = "pl.paker.phonebackup"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "pl.paker.phonebackup"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 6
-        versionName = "1.3"
+        targetSdk = 36
+        versionCode = 7
+        versionName = "1.3.1"
     }
 
     // Wlasny klucz podpisu: android/keystore.properties (patrz keystore.properties.przyklad).
