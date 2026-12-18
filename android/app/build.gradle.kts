@@ -8,6 +8,9 @@ plugins {
 val ksFile = rootProject.file("keystore.properties")
 val ks = Properties().apply { if (ksFile.exists()) ksFile.inputStream().use { load(it) } }
 
+val appVersion: String = System.getenv("APP_VERSION") ?: "1.10.1"
+val appVersionCode: Int = appVersion.split(".").map { it.toInt() }.let { it[0] * 10000 + it.getOrElse(1) { 0 } * 100 + it.getOrElse(2) { 0 } }
+
 android {
     namespace = "pl.paker.phonebackup"
     compileSdk = 36
@@ -16,8 +19,8 @@ android {
         applicationId = "pl.paker.phonebackup"
         minSdk = 24
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.5"
+        versionCode = appVersionCode
+        versionName = appVersion
     }
 
     // Wlasny klucz podpisu: android/keystore.properties (patrz keystore.properties.przyklad).
