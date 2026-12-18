@@ -140,6 +140,8 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
 header{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-top:0;border-left:0;border-right:0;border-bottom:2px solid var(--acc)}
 header .sub{color:var(--ink)}
 header p{color:var(--mute)}
+header .brandrow{display:flex;gap:16px;align-items:center}
+header .logo{width:72px;height:72px;flex:none}
 .lang[aria-label]{border-color:var(--line)}
 .lang button[aria-pressed=true]{background:var(--acc);color:#fff}
 nav.steps a:hover{background:var(--panel)}
@@ -149,9 +151,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
 </head>
 <body>
 <header><div class="wrap">
+  <div class="brandrow"><img class="logo" id="appLogo" src="icon.png" data-anim="assets/icon-anim.webp" alt="" width="72" height="72">
   <div><h1>Phone <small>Backup</small> <span class="by">by Paker</span></h1>
   <p class="sub" data-t="sub">Kopia zapasowa telefonu z Androidem przez debugowanie USB (ADB)</p>
-  <p data-t="tag">Zdjęcia, filmy, pliki, kontakty, aplikacje i WhatsApp – prosto na dysk komputera, kablem, bez chmury i bez instalowania programów. Przywracanie na ten sam albo nowy telefon.</p></div>
+  <p data-t="tag">Zdjęcia, filmy, pliki, kontakty, aplikacje i WhatsApp – prosto na dysk komputera, kablem, bez chmury i bez instalowania programów. Przywracanie na ten sam albo nowy telefon.</p></div></div>
   <div class="hr"><span class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="true">PL</button><button data-lang="en" aria-pressed="false">EN</button></span>
   <span class="chip" id="chip"><i></i><span id="chipTxt"></span></span></div>
 </div></header>
@@ -1146,5 +1149,9 @@ if(!navigator.usb||!window.showDirectoryPicker){$('noApi').hidden=false;$('noApi
 applyLang();
 </script>
 <script src="paker-ads.js" data-app="phone-backup" defer></script>
+<script>/* animowana ikona programu: po najechaniu lub dotknięciu, jak na stronie i w Menedżerze */
+(function(){var l=document.getElementById('appLogo');if(!l)return;var s=l.src,a=l.dataset.anim;new Image().src=a;
+function on(){l.src=a}function off(){l.src=s}l.addEventListener('mouseenter',on);l.addEventListener('mouseleave',off);
+l.addEventListener('touchstart',function(){on();clearTimeout(l._t);l._t=setTimeout(off,4000)},{passive:true});})();</script>
 </body>
 </html>
