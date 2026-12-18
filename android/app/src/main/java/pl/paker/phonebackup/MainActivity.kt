@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.graphics.drawable.AnimationDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -22,6 +23,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -112,6 +114,50 @@ class MainActivity : Activity() {
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(46)).apply { topMargin = dp(8) }
     }
 
+    /** Animowana ikona programu (klatki z jednego źródła na stronie jkusa87-art.github.io); gra w kółko, bez zużycia baterii poza ekranem. */
+    private fun animatedLogo(): ImageView {
+        val ms = intArrayOf(320, 55, 55, 55, 320, 55, 55, 55, 320, 55, 55, 55, 320, 55, 55, 55, 1100, 55, 55, 55)
+        val frames = intArrayOf(
+            R.drawable.anim_00,
+            R.drawable.anim_01,
+            R.drawable.anim_02,
+            R.drawable.anim_03,
+            R.drawable.anim_04,
+            R.drawable.anim_05,
+            R.drawable.anim_06,
+            R.drawable.anim_07,
+            R.drawable.anim_08,
+            R.drawable.anim_09,
+            R.drawable.anim_10,
+            R.drawable.anim_11,
+            R.drawable.anim_12,
+            R.drawable.anim_13,
+            R.drawable.anim_14,
+            R.drawable.anim_15,
+            R.drawable.anim_16,
+            R.drawable.anim_17,
+            R.drawable.anim_18,
+            R.drawable.anim_19,
+        )
+        val anim = AnimationDrawable().apply {
+            isOneShot = false
+            for (i in frames.indices) addFrame(resources.getDrawable(frames[i], theme), ms[i])
+        }
+        return ImageView(this).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setImageDrawable(anim)
+            contentDescription = "Phone Backup by Paker"
+            addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) { if (anim.numberOfFrames > 1) anim.start() }
+                override fun onViewDetachedFromWindow(v: View) { anim.stop() }
+            })
+        }
+    }
+
+    private fun appVersion(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: VERSION
+    } catch (_: Throwable) { VERSION }
+
     private fun section(title: String) = text(title, 18f, true).apply { setPadding(0, 0, 0, dp(4)) }
 
     private fun card(stroke: Int = Ui.LINE, vararg v: View) = LinearLayout(this).apply {
@@ -131,12 +177,22 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(24)) }
 
         // ---- naglowek (jak w Menedzerze Paker: biala karta z pomaranczowa ramka)
+        val titleBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text("Phone Backup by Paker", 20f, true))
+            addView(muted("v${appVersion()}", 13f))
+        }
+        val headRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(animatedLogo(), LinearLayout.LayoutParams(dp(72), dp(72)).apply { rightMargin = dp(12) })
+            addView(titleBox, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
         root.addView(card(Ui.ACCENT,
-            text("Phone Backup by Paker", 20f, true),
-            muted("v$VERSION", 13f),
+            headRow,
             muted(tr(
                 "Kopia i przywracanie kontaktów, połączeń, SMS-ów i czatów WhatsApp. Dane zostają na telefonie, w wybranym przez Ciebie miejscu albo na Twoim koncie Google.",
                 "Back up and restore contacts, calls, SMS and WhatsApp chats. Data stays on the phone, in the place you choose or in your Google account."), 13f)
+                .apply { setPadding(0, dp(8), 0, 0) }
         ).apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(4) })
 
         // ---- kopia
