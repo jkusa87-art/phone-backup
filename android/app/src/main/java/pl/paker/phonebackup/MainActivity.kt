@@ -53,7 +53,7 @@ class MainActivity : Activity() {
         const val RC_PERM = 6
         const val RC_GOOGLE = 7
         const val RC_ACCT = 8
-        const val VERSION = "1.3.1"
+        const val VERSION = "1.10.5"
     }
 
     private lateinit var prefs: SharedPreferences
@@ -85,6 +85,7 @@ class MainActivity : Activity() {
     private var waDstTree: Uri? = null
     private var restoreSrc: Source? = null
     private var restoreTree: Uri? = null
+    private var extractedDir: File? = null
     private var pending: (() -> Unit)? = null
     private var permAsked = false
     private var roleAsked = false
@@ -300,10 +301,13 @@ class MainActivity : Activity() {
     private fun status(s: String) = ui { tvStatus.text = s }
     private fun log(s: String) = ui { tvLog.append(s + "\n") }
 
-    private fun setBusy(b: Boolean) {
+    @Synchronized private fun setBusy(b: Boolean) {
+        if (busy == b) return
         busy = b
         ui {
             btnBackup.isEnabled = !b
+            btnPickRestore.isEnabled = !b
+            btnGoogleRestore.isEnabled = !b
             btnRestore.isEnabled = !b && restoreSrc != null
             if (b) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -420,8 +424,13 @@ class MainActivity : Activity() {
                 persist(uri); waDstTree = uri
                 pending?.let { pending = null; it() }
             } else { pending = null; cbRWa.isChecked = false; log(tr("Nie wybrano folderu WhatsAppa – pomijam.", "No WhatsApp folder chosen – skipping.")) }
-            RC_RESTORE -> if (ok && uri != null) {
-                persist(uri); restoreTree = uri; restoreSrc = TreeSource(this, uri); scanRestore()
+            RC_RESTORE -> if (!busy && ok && uri != null) {
+                try {
+                    persist(uri)
+                    val selected = TreeSource(this, uri)
+                    selected.list("")
+                    extractedDir?.deleteRecursively(); extractedDir = null; restoreTree = uri; restoreSrc = selected; scanRestore()
+                } catch (_: Exception) { log(tr("Nie można odczytać wybranego folderu.", "Cannot read the selected folder.")) }
             }
             RC_GOOGLE -> if (ok && uri != null) loadZip(uri)
             RC_ACCT -> {
@@ -490,15 +499,15 @@ class MainActivity : Activity() {
     /** Rozpakowuje wybrany ZIP (np. z Dysku Google) i pokazuje, co jest w kopii. */
     private fun loadZip(uri: Uri) {
         if (busy) return
+        setBusy(true)
         Thread {
-            setBusy(true)
             try {
                 status(tr("Wczytuję kopię…", "Loading the backup…"))
-                val dir = File(workDir(this), "unzipped")
+                val dir = File(workDir(this), "unzipped-" + java.util.UUID.randomUUID())
                 val n = (contentResolver.openInputStream(uri) ?: throw java.io.IOException("openInputStream")).use { ins ->
                     unzipTo(ins, dir) { c -> if (c % 20 == 0) status(tr("Rozpakowano plików: ", "Files unpacked: ") + c) }
                 }
-                ui { restoreSrc = FileSource(dir, this); scanRestore() }
+                ui { extractedDir?.deleteRecursively(); extractedDir = dir; restoreTree = null; restoreSrc = FileSource(dir, this); scanRestore() }
                 status(tr("Wczytano ($n plików).", "Loaded ($n files)."))
             } catch (e: Throwable) {
                 log("✗ " + tr("Nie udało się wczytać kopii: ", "Could not load the backup: ") + (e.message ?: e.javaClass.simpleName))
@@ -529,7 +538,7 @@ class MainActivity : Activity() {
 
         var wa: Pair<String, Source>? = null
         if (o.wa) {
-            wa = findWhatsApp()
+            wa = try { findWhatsApp() } catch (_: Exception) { log(tr("Nie można odczytać folderu WhatsAppa.", "Cannot read WhatsApp folder.")); return }
             if (wa == null) {
                 if (Build.VERSION.SDK_INT >= 30) {
                     pending = { onBackupClick() }
@@ -546,14 +555,15 @@ class MainActivity : Activity() {
             }
         }
         if (rbGoogle.isChecked && googleAccount == null) { chooseGoogleAccount { onBackupClick() }; return }
-        val folder = (Build.MODEL ?: "phone").replace(Regex("[^A-Za-z0-9._-]"), "_") + "_" + SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())
+        val folder = (Build.MODEL ?: "phone").replace(Regex("[^A-Za-z0-9._-]"), "_") + "_" + SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.US).format(Date()) + "_" + java.util.UUID.randomUUID().toString().take(8)
         if (rbGoogle.isChecked) {
             val dir = File(workDir(this), "share"); dir.deleteRecursively(); dir.mkdirs()
             val zipFile = File(dir, "PhoneBackupByPaker_$folder.zip")
             val zs = try { ZipSink(zipFile) } catch (e: Exception) { log("✗ " + e.message); return }
             permAsked = false
             tvLog.text = ""
-            Thread { performBackup(zs, tr("konto Google (plik ZIP)", "Google account (ZIP file)"), o, wa, null) { zs.finish(); shareZip(zipFile) } }.start()
+            setBusy(true)
+            Thread { try { performBackup(zs, tr("konto Google (plik ZIP)", "Google account (ZIP file)"), o, wa, null) { zs.finish(); shareZip(zipFile) } } finally { zs.abort() } }.start()
             return
         }
         val sink: Sink
@@ -565,6 +575,7 @@ class MainActivity : Activity() {
         }
         permAsked = false
         tvLog.text = ""
+        setBusy(true)
         Thread { performBackup(sink, label, o, wa, null) }.start()
     }
 
@@ -593,13 +604,13 @@ class MainActivity : Activity() {
     fun performBackup(sink: Sink, label: String, o: Opts, wa: Pair<String, Source>?, statusFile: File?, finish: (() -> Unit)? = null) {
         setBusy(true)
         val man = JSONObject()
-        man.put("app", "Phone Backup by Paker").put("version", VERSION)
+        man.put("app", "Phone Backup by Paker").put("version", packageManager.getPackageInfo(packageName, 0).versionName ?: VERSION)
         man.put("device", (Build.MANUFACTURER ?: "") + " " + (Build.MODEL ?: "")).put("android", Build.VERSION.RELEASE)
         man.put("date", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.US).format(Date()))
         var errors = 0
         fun fail(what: String, e: Throwable) { errors++; log("✗ $what: ${e.javaClass.simpleName} ${e.message ?: ""}") }
-        statusFile?.writeText("""{"state":"running"}""")
         try {
+            statusFile?.writeText("""{"state":"running"}""")
             if (o.contacts) try {
                 if (!has(Manifest.permission.READ_CONTACTS)) throw SecurityException("READ_CONTACTS")
                 status(tr("Kontakty…", "Contacts…"))
@@ -618,6 +629,7 @@ class MainActivity : Activity() {
                 val n = sink.open("", "sms.xml").use { Backup.sms(this, it) { c -> status("SMS: $c") } }
                 man.put("sms", n); log("✓ SMS: $n")
             } catch (e: Throwable) { fail("sms", e) }
+            if (o.wa && wa == null) { errors++; log(tr("✗ WhatsApp: brak źródła", "✗ WhatsApp: no source")) }
             if (o.wa && wa != null) try {
                 val (pkg, src) = wa
                 var files = 0; var bytes = 0L
@@ -635,7 +647,7 @@ class MainActivity : Activity() {
             man.put("errors", errors)
             sink.open("", "paker-phone.json").use { it.write(man.toString(2).toByteArray()) }
             statusFile?.writeText(JSONObject(man.toString()).put("state", if (errors == 0) "done" else "error").toString())
-            status(tr("Gotowe. ", "Done. ") + label)
+            status((if (errors == 0) tr("Gotowe. ", "Done. ") else tr("Kopia z błędami. ", "Backup with errors. ")) + label)
             log("→ $label")
             if (finish != null) finish()
             else if (statusFile == null) dialog(
@@ -696,6 +708,7 @@ class MainActivity : Activity() {
         permAsked = false
         val o = Opts(cbRContacts.isChecked, cbRCalls.isChecked, cbRSms.isChecked, cbRWa.isChecked, false)
         tvLog.text = ""
+        setBusy(true)
         Thread { performRestore(s, o, null) }.start()
     }
 
@@ -716,19 +729,21 @@ class MainActivity : Activity() {
         var errors = 0
         var smsDone = false
         fun fail(what: String, e: Throwable) { errors++; log("✗ $what: ${e.javaClass.simpleName} ${e.message ?: ""}") }
-        statusFile?.writeText("""{"state":"running"}""")
         try {
+            statusFile?.writeText("""{"state":"running"}""")
             if (o.calls && src.exists("calls.xml")) try {
                 status(tr("Połączenia…", "Calls…"))
-                val (a, sk) = src.open("calls.xml")!!.use { Restore.calls(this, it) { c -> status(tr("Połączenia: ", "Calls: ") + c) } }
-                log("✓ " + tr("Połączenia: dodano $a, pominięto duplikatów $sk", "Calls: added $a, skipped duplicates $sk"))
+                val (a, sk, failed) = src.open("calls.xml")!!.use { Restore.calls(this, it) { c -> status(tr("Połączenia: ", "Calls: ") + c) } }
+                if (failed > 0) errors++
+                log(tr("Połączenia: dodano $a, duplikaty $sk, niepotwierdzone $failed", "Calls: added $a, duplicates $sk, unconfirmed $failed"))
             } catch (e: Throwable) { fail("calls", e) }
             if (o.sms && src.exists("sms.xml")) try {
                 if (!isDefaultSms()) throw SecurityException(tr("to nie jest domyślna aplikacja SMS", "not the default SMS app"))
                 status("SMS…")
-                val (a, sk) = src.open("sms.xml")!!.use { Restore.sms(this, it) { c -> status("SMS: $c") } }
-                smsDone = true
-                log("✓ " + tr("SMS: dodano $a, pominięto duplikatów $sk", "SMS: added $a, skipped duplicates $sk"))
+                val (a, sk, failed) = src.open("sms.xml")!!.use { Restore.sms(this, it) { c -> status("SMS: $c") } }
+                smsDone = failed == 0
+                if (failed > 0) errors++
+                log(tr("SMS: dodano $a, duplikaty $sk, niepotwierdzone $failed", "SMS: added $a, duplicates $sk, unconfirmed $failed"))
             } catch (e: Throwable) { fail("sms", e) }
             if (o.wa && src.exists("whatsapp") && statusFile == null) try {
                 val tree = waDstTree ?: throw IllegalStateException("no WhatsApp folder")
@@ -741,16 +756,24 @@ class MainActivity : Activity() {
                 }
                 val sink = SubSink(ts, base)
                 var files = 0
+                var conflicts = 0
+                val treeId = DocumentsContract.getTreeDocumentId(tree)
+                val pkg = if (treeId.contains("com.whatsapp.w4b")) "com.whatsapp.w4b" else if (treeId.contains("com.whatsapp") && !treeId.contains("com.whatsapp.w4b")) "com.whatsapp" else throw java.io.IOException("Select the WhatsApp app folder")
                 for (pkgEntry in src.list("whatsapp")) {
-                    if (!pkgEntry.isDir) continue
+                    if (!pkgEntry.isDir || pkgEntry.name != pkg) continue
                     // kopie sa w whatsapp/<pakiet>/{Databases,Backups,Media}
                     for (d in src.list("whatsapp/${pkgEntry.name}")) {
-                        if (!d.isDir) continue
-                        copyTree(src, "whatsapp/${pkgEntry.name}/${d.name}", sink, d.name, true, { _, _ ->
+                        if (!d.isDir || d.name !in listOf("Databases", "Backups", "Media")) continue
+                        copyTree(src, "whatsapp/${pkgEntry.name}/${d.name}", sink, d.name, false, { _, _ ->
                             files++; if (files % 20 == 0) status("WhatsApp: $files " + tr("plików", "files"))
-                        }, { false })
+                        }, { false }, { path -> ts.src.exists(join(base, path)) }, { conflicts++ })
                     }
                 }
+                if (conflicts > 0) {
+                    errors++
+                    log(tr("Pominięto istniejące pliki WhatsApp: $conflicts. Nie zastąpiono ich.", "Existing WhatsApp files skipped: $conflicts. They were not overwritten."))
+                }
+                if (files == 0 && conflicts == 0) throw java.io.IOException("No matching WhatsApp files")
                 log("✓ WhatsApp: $files " + tr("plików. Teraz otwórz WhatsAppa, zweryfikuj ten sam numer i wybierz „Przywróć”.", "files. Now open WhatsApp, verify the same number and choose “Restore”."))
             } catch (e: Throwable) { fail("whatsapp", e) }
             if (o.contacts && src.exists("contacts.vcf") && statusFile == null) {
@@ -809,10 +832,18 @@ class MainActivity : Activity() {
     //  Uprawnienia mozna nadac wczesniej: adb shell pm grant pl.paker.phonebackup android.permission.READ_SMS (itd.)
 
     private fun handleAuto(i: Intent?) {
-        when (i?.getStringExtra("auto")) {
-            "backup" -> autoBackup()
-            "restore" -> autoRestore()
-        }
+        val request = i ?: return
+        val mode = request.getStringExtra("auto") ?: return
+        if (mode !in listOf("backup", "restore") || busy) return
+        val allowed = AdbActivity.consume(request.getStringExtra("adbTicket"), mode)
+        request.removeExtra("auto"); request.removeExtra("adbTicket")
+        val run = { if (mode == "backup") autoBackup() else autoRestore() }
+        if (allowed) run()
+        else AlertDialog.Builder(this)
+            .setTitle(tr("Żądanie z innej aplikacji", "Request from another app"))
+            .setMessage(if (mode == "backup") tr("Rozpocząć eksport prywatnych danych do folderu ADB?", "Export private data to the ADB folder?") else tr("Rozpocząć przywracanie danych z folderu ADB?", "Restore data from the ADB folder?"))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ -> if (!busy) run() }.show()
     }
 
     private fun autoDir() = getExternalFilesDir(null) ?: filesDir
@@ -824,6 +855,7 @@ class MainActivity : Activity() {
         val dir = File(autoDir(), "export")
         dir.deleteRecursively(); dir.mkdirs()
         permAsked = false
+        setBusy(true)
         Thread { performBackup(FileSink(dir), dir.absolutePath, Opts(true, true, true, false, false), null, File(autoDir(), "status.json")) }.start()
     }
 
@@ -842,6 +874,7 @@ class MainActivity : Activity() {
             requestSmsRole(); return
         }
         permAsked = false; roleAsked = false
+        setBusy(true)
         Thread { performRestore(FileSource(dir), Opts(false, true, wantSms && isDefaultSms(), false, false), File(autoDir(), "status.json")) }.start()
     }
 }
