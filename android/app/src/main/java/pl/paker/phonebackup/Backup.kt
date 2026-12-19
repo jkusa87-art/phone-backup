@@ -15,26 +15,26 @@ import java.util.Locale
  * oraz do standardowego pliku kontaktow vCard (contacts.vcf).
  */
 object Backup {
-    private val readable = SimpleDateFormat("MMM d, yyyy h:mm:ss a", Locale.US)
+    private val readableFormat = ThreadLocal.withInitial { SimpleDateFormat("MMM d, yyyy h:mm:ss a", Locale.US) }
+    private fun readable(date: Long) = readableFormat.get()!!.format(Date(date))
 
     fun contacts(ctx: Context, out: OutputStream, tick: (Int) -> Unit): Int {
         val cr = ctx.contentResolver
         val keys = ArrayList<String>()
-        cr.query(ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts.LOOKUP_KEY), null, null, null)?.use {
+        (cr.query(ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts.LOOKUP_KEY), null, null, null)
+            ?: throw java.io.IOException("Cannot read contacts")).use {
             while (it.moveToNext()) it.getString(0)?.let { k -> keys.add(k) }
         }
         var done = 0
-        for (chunk in keys.chunked(100)) {
-            val uri = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_MULTI_VCARD_URI, Uri.encode(chunk.joinToString(":")))
-            try {
-                cr.openAssetFileDescriptor(uri, "r")?.use { afd -> afd.createInputStream().use { it.copyTo(out) } }
-            } catch (_: Exception) {
-            }
-            done += chunk.size
+        for (key in keys) {
+            val uri = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_VCARD_URI, Uri.encode(key))
+            val afd = cr.openAssetFileDescriptor(uri, "r") ?: throw java.io.IOException("Cannot export contact")
+            afd.use { it.createInputStream().use { input -> if (input.copyTo(out) == 0L) throw java.io.IOException("Empty vCard") } }
+            done++
             tick(done)
         }
         out.flush()
-        return keys.size
+        return done
     }
 
     private class NameCache(val ctx: Context) {
@@ -57,7 +57,7 @@ object Backup {
     fun calls(ctx: Context, out: OutputStream, tick: (Int) -> Unit): Int {
         val cr = ctx.contentResolver
         val w = out.bufferedWriter(Charsets.UTF_8)
-        val total = cr.query(CallLog.Calls.CONTENT_URI, arrayOf(CallLog.Calls._ID), null, null, null)?.use { it.count } ?: 0
+        val total = cr.query(CallLog.Calls.CONTENT_URI, arrayOf(CallLog.Calls._ID), null, null, null)?.use { it.count } ?: throw java.io.IOException("Cannot count calls")
         w.write("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>\n")
         w.write("<?xml-stylesheet type=\"text/xsl\" href=\"calls.xsl\"?>\n")
         w.write("<calls count=\"$total\" backup_set=\"${java.util.UUID.randomUUID()}\" backup_date=\"${System.currentTimeMillis()}\" type=\"full\">\n")
@@ -76,21 +76,22 @@ object Backup {
                 w.write(
                     "  <call number=\"${xmlEsc(c.getString(0) ?: "")}\" duration=\"${c.getLong(2)}\" date=\"$date\" " +
                         "type=\"${c.getInt(3)}\" presentation=\"${c.getInt(5)}\" subscription_id=\"-1\" " +
-                        "readable_date=\"${xmlEsc(readable.format(Date(date)))}\" contact_name=\"${xmlEsc(name)}\" />\n"
+                        "readable_date=\"${xmlEsc(readable(date))}\" contact_name=\"${xmlEsc(name)}\" />\n"
                 )
                 n++
                 if (n % 500 == 0) tick(n)
             }
-        }
+        } ?: throw java.io.IOException("Cannot read calls")
         w.write("</calls>\n")
         w.flush()
+        if (n != total) throw java.io.IOException("Call count changed during backup; repeat the backup")
         return n
     }
 
     fun sms(ctx: Context, out: OutputStream, tick: (Int) -> Unit): Int {
         val cr = ctx.contentResolver
         val names = NameCache(ctx)
-        val total = cr.query(Telephony.Sms.CONTENT_URI, arrayOf("_id"), null, null, null)?.use { it.count } ?: 0
+        val total = cr.query(Telephony.Sms.CONTENT_URI, arrayOf("_id"), null, null, null)?.use { it.count } ?: throw java.io.IOException("Cannot count SMS")
         val w = out.bufferedWriter(Charsets.UTF_8)
         w.write("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>\n")
         w.write("<?xml-stylesheet type=\"text/xsl\" href=\"sms.xsl\"?>\n")
@@ -109,15 +110,16 @@ object Backup {
                     "  <sms protocol=\"${s(7)}\" address=\"${xmlEsc(addr ?: "")}\" date=\"$date\" type=\"${c.getInt(3)}\" " +
                         "subject=\"${s(8)}\" body=\"${xmlEsc(c.getString(4) ?: "")}\" toa=\"null\" sc_toa=\"null\" " +
                         "service_center=\"${s(9)}\" read=\"${c.getInt(5)}\" status=\"${c.getInt(6)}\" locked=\"${c.getInt(10)}\" " +
-                        "date_sent=\"${c.getLong(2)}\" sub_id=\"-1\" readable_date=\"${xmlEsc(readable.format(Date(date)))}\" " +
+                        "date_sent=\"${c.getLong(2)}\" sub_id=\"-1\" readable_date=\"${xmlEsc(readable(date))}\" " +
                         "contact_name=\"${xmlEsc(names.name(addr))}\" />\n"
                 )
                 n++
                 if (n % 500 == 0) tick(n)
             }
-        }
+        } ?: throw java.io.IOException("Cannot read SMS")
         w.write("</smses>\n")
         w.flush()
+        if (n != total) throw java.io.IOException("SMS count changed during backup; repeat the backup")
         return n
     }
 }

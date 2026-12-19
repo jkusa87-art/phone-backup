@@ -13,9 +13,9 @@ Własny klucz podpisu: skopiuj `keystore.properties.przyklad` do `keystore.prope
 ## Tryb automatyczny (używa go strona Phone Backup i Debloat Pro)
 
     adb shell pm grant pl.paker.phonebackup android.permission.READ_SMS     # też READ_CALL_LOG, WRITE_CALL_LOG, READ_CONTACTS
-    adb shell am start -n pl.paker.phonebackup/.MainActivity --es auto backup
+    adb shell am start -n pl.paker.phonebackup/.AdbActivity --es auto backup
     # wynik: /sdcard/Android/data/pl.paker.phonebackup/files/export/{sms.xml,calls.xml,contacts.vcf} + status.json
-    adb shell am start -n pl.paker.phonebackup/.MainActivity --es auto restore
+    adb shell am start -n pl.paker.phonebackup/.AdbActivity --es auto restore
     # wejście: .../files/import/{sms.xml,calls.xml}
 
 ## Formaty
@@ -33,3 +33,5 @@ Dyskowi Google (okno „Zapisz na Dysku” – wybierasz konto i folder). Na inn
 „Wczytaj kopię z konta Google…” i wskaż ten plik ZIP w oknie wyboru plików (Dysk jest na liście). Aplikacja rozpakuje kopię
 i pozwoli ją przywrócić. Nie używa żadnych kluczy API ani bibliotek Google – wysyłkę robi aplikacja Dysk Google.
 Tymczasowe pliki (ZIP do wysłania i rozpakowana kopia) leżą w folderze aplikacji i są nadpisywane przy kolejnej kopii.
+
+Od wersji 1.10.5 automatyczne polecenia ADB przechodzą przez chronioną AdbActivity. Stary adres MainActivity wymaga potwierdzenia na ekranie.

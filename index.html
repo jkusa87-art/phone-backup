@@ -893,14 +893,21 @@ const noP={add(){}};
 async function helperEnsure(){
   const out=await adb.shell('pm list packages --show-versioncode '+HELPER);
   const vc=+((out.match(/versionCode:(\d+)/)||[])[1]||0);
-  if(vc<HELPER_VC){
+  let meta=null;
+  try { const r=await fetch('helper-version.json',{cache:'no-cache'});if(r.ok)meta=await r.json(); } catch {}
+  if(meta&&(!Number.isSafeInteger(meta.versionCode)||meta.versionCode<11005||!/^([a-f0-9]{64})$/.test(meta.sha256)))throw new Error(tr('Nieprawidłowe metadane aktualizacji APK.','Invalid APK update metadata.'));
+  const required=meta?meta.versionCode:HELPER_VC;
+  if(vc<required){
     let blob;
-    try{const r=await fetch('PhoneBackupByPaker.apk',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);blob=await r.blob()}
-    catch(e){throw new Error(tr('nie pobrano aplikacji pomocniczej (PhoneBackupByPaker.apk): ','could not download the helper app (PhoneBackupByPaker.apk): ')+(e.message||e))}
+    try{const r=await fetch('PhoneBackupByPaker.apk',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);blob=await r.blob();
+      if(meta){const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');if(digest!==meta.sha256)throw new Error('SHA-256 mismatch')}
+    }catch(e){throw new Error(tr('nie pobrano lub nie zweryfikowano aplikacji pomocniczej: ','could not download or verify the helper app: ')+(e.message||e))}
     const tmp='/data/local/tmp/pbp.apk';
     try{await (await getSync()).send(tmp,blob,Date.now()/1000,null,()=>cancelReq)}catch(e){await resetSync();throw e}
     const r=(await adb.shell('pm install -r -g '+tmp+' 2>&1; rm -f '+tmp)).trim();
     if(!/Success/.test(r))throw new Error(tr('instalacja aplikacji pomocniczej nie powiodła się: ','installing the helper app failed: ')+(r.split('\n').filter(Boolean).pop()||'?')+(/USER_RESTRICTED|INSTALL_CANCELED/.test(r)?' – '+tr('Xiaomi: włącz „Instaluj przez USB” w Opcjach programisty.','Xiaomi: turn on “Install via USB” in Developer options.'):''));
+    const installed=await adb.shell('pm list packages --show-versioncode '+HELPER);
+    if(+((installed.match(/versionCode:(\d+)/)||[])[1]||0)<required)throw new Error(tr('Zainstalowana wersja APK jest starsza niż wymagana.','Installed APK version is older than required.'));
   }
   for(const p of ['READ_SMS','READ_CALL_LOG','WRITE_CALL_LOG','READ_CONTACTS'])await adb.shell('pm grant '+HELPER+' android.permission.'+p+' 2>&1');
   /* jednorazowe uruchomienie tworzy folder files/ aplikacji */
@@ -908,7 +915,10 @@ async function helperEnsure(){
 }
 async function helperRun(mode,maxMs){
   await adb.shell('rm -f '+HDIR+'/status.json');
-  const o=await adb.shell('am start -n '+HELPER+'/.MainActivity --es auto '+mode+' 2>&1');
+  const installed=await adb.shell('pm list packages --show-versioncode '+HELPER);
+  const code=+((installed.match(/versionCode:(\d+)/)||[])[1]||0);
+  const entry=code>=11005?'/.AdbActivity':'/.MainActivity';
+  const o=await adb.shell('am start -n '+HELPER+entry+' --es auto '+mode+' 2>&1');
   if(/Error:|Exception/i.test(o))throw new Error(o.trim().split('\n').pop());
   const t0=Date.now();
   for(;;){

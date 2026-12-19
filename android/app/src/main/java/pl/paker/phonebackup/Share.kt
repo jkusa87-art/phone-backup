@@ -10,6 +10,7 @@ import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.FilterOutputStream
 import java.io.OutputStream
 import java.util.zip.Deflater
@@ -72,6 +73,7 @@ class ZipSink(file: File) : Sink {
     private val zip = ZipOutputStream(FileOutputStream(file).buffered(256 * 1024)).apply { setLevel(Deflater.BEST_SPEED) }
 
     override fun open(dir: String, name: String, overwrite: Boolean): OutputStream {
+        if (!safeRelative(dir, true) || !safeSegment(name)) throw IOException("Invalid archive path")
         zip.putNextEntry(ZipEntry(join(dir, name)))
         return object : FilterOutputStream(zip) {
             private var closed = false
@@ -84,21 +86,53 @@ class ZipSink(file: File) : Sink {
     fun abort() { try { zip.close() } catch (_: Exception) { } }
 }
 
-/** Rozpakowuje ZIP do [dest] (zabezpieczone przed wyjsciem poza folder). Zwraca liczbe plikow. */
+/** Extract only into a new empty directory, with bounded bytes and entry count. */
 fun unzipTo(input: java.io.InputStream, dest: File, onFile: (Int) -> Unit = {}): Int {
-    dest.deleteRecursively(); dest.mkdirs()
+    if (dest.exists() && (!dest.isDirectory || dest.list()?.isNotEmpty() != false)) throw IOException("Extraction directory must be empty")
+    if (!dest.exists() && !dest.mkdirs()) throw IOException("Cannot create extraction directory")
     val base = dest.canonicalFile
+    val seen = HashSet<String>()
     var n = 0
-    ZipInputStream(input.buffered(256 * 1024)).use { z ->
-        while (true) {
-            val e = z.nextEntry ?: break
-            val out = File(base, e.name).canonicalFile
-            if (!out.path.startsWith(base.path + File.separator)) continue
-            if (e.isDirectory) { out.mkdirs(); continue }
-            out.parentFile?.mkdirs()
-            FileOutputStream(out).use { z.copyTo(it, 256 * 1024) }
-            n++; onFile(n)
+    var entries = 0
+    var total = 0L
+    val maxTotal = 64L * 1024 * 1024 * 1024
+    val maxFile = 16L * 1024 * 1024 * 1024
+    val available = (base.usableSpace - 100L * 1024 * 1024).coerceAtLeast(0)
+    try {
+        ZipInputStream(input.buffered(256 * 1024)).use { z ->
+            val buf = ByteArray(256 * 1024)
+            while (true) {
+                val e = z.nextEntry ?: break
+                if (++entries > 100_000) throw IOException("Too many archive entries")
+                val name = if (e.isDirectory) e.name.removeSuffix("/") else e.name
+                if (!safeRelative(name) || !seen.add(name)) throw IOException("Invalid or duplicate archive path")
+                val out = scopedFile(base, name)
+                if (e.isDirectory) {
+                    if (!out.isDirectory && !out.mkdirs()) throw IOException("Cannot create archive directory")
+                    continue
+                }
+                if (out.exists() || e.size > maxFile) throw IOException("Invalid or oversized archive entry")
+                if (!out.parentFile!!.isDirectory && !out.parentFile!!.mkdirs()) throw IOException("Cannot create archive directory")
+                var bytes = 0L
+                FileOutputStream(out).use { file ->
+                    while (true) {
+                        val count = z.read(buf)
+                        if (count < 0) break
+                        bytes += count
+                        total += count
+                        if (bytes > maxFile || total > maxTotal || total > available) throw IOException("Archive exceeds extraction limit or free space")
+                        file.write(buf, 0, count)
+                    }
+                }
+                z.closeEntry()
+                n++; onFile(n)
+            }
         }
+        if (n == 0) throw IOException("Archive contains no files")
+        return n
+    } catch (e: Exception) {
+        // Only this operation's initially empty destination can be cleaned.
+        base.deleteRecursively()
+        throw e
     }
-    return n
 }

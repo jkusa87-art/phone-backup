@@ -40,18 +40,21 @@ fun join(a: String, b: String) = if (a.isEmpty()) b else "$a/$b"
 
 class FileSource(private val root: File, private val ctx: Context? = null) : Source {
     override fun list(dir: String): List<Entry> =
-        File(root, dir).listFiles()?.map { Entry(it.name, it.isDirectory, if (it.isFile) it.length() else 0L) } ?: emptyList()
+        scopedFile(root, dir, true).listFiles()?.map { Entry(it.name, it.isDirectory, if (it.isFile) it.length() else 0L) } ?: emptyList()
 
-    override fun open(path: String): InputStream? = File(root, path).takeIf { it.isFile }?.let { FileInputStream(it) }
-    override fun uri(path: String): Uri? = File(root, path).takeIf { it.exists() }?.let { f -> ctx?.let { shareUri(it, f) } ?: Uri.fromFile(f) }
-    override fun exists(path: String) = File(root, path).exists()
+    override fun open(path: String): InputStream? = scopedFile(root, path).takeIf { it.isFile }?.let { FileInputStream(it) }
+    override fun uri(path: String): Uri? = scopedFile(root, path).takeIf { it.exists() }?.let { f -> ctx?.let { shareUri(it, f) } ?: Uri.fromFile(f) }
+    override fun exists(path: String) = scopedFile(root, path, true).exists()
 }
 
 class FileSink(private val root: File) : Sink {
     override fun open(dir: String, name: String, overwrite: Boolean): OutputStream {
-        val d = File(root, dir)
+        if (!safeSegment(name)) throw IOException("Invalid backup filename")
+        val d = scopedFile(root, dir, true)
         d.mkdirs()
-        return FileOutputStream(File(d, name))
+        val file = scopedFile(root, join(dir, name))
+        if (file.exists() && !overwrite) throw IOException("Backup file already exists")
+        return FileOutputStream(file)
     }
 }
 
@@ -60,6 +63,7 @@ class DownloadSink(private val ctx: Context, private val folder: String) : Sink 
     private val cr = ctx.contentResolver
 
     override fun open(dir: String, name: String, overwrite: Boolean): OutputStream {
+        if (!safeRelative(dir, true) || !safeSegment(name) || !safeSegment(folder)) throw IOException("Invalid backup path")
         val rel = "PhoneBackupByPaker/$folder" + if (dir.isEmpty()) "" else "/$dir"
         if (Build.VERSION.SDK_INT >= 29) {
             val v = ContentValues().apply {
@@ -69,7 +73,7 @@ class DownloadSink(private val ctx: Context, private val folder: String) : Sink 
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw IOException("MediaStore insert failed")
-            val os = cr.openOutputStream(uri) ?: throw IOException("openOutputStream failed")
+            val os = try { cr.openOutputStream(uri) ?: throw IOException("openOutputStream failed") } catch (e: Exception) { cr.delete(uri, null, null); throw e }
             return object : FilterOutputStream(os) {
                 private var closed = false
                 override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len) }
@@ -121,13 +125,16 @@ class TreeSource(val ctx: Context, val tree: Uri, val baseDocId: String = Docume
                         )
                     )
                 }
-            }
-        } catch (_: Exception) {
+            } ?: throw IOException("Provider returned no cursor")
+        } catch (e: Exception) {
+            throw IOException("Cannot read selected folder", e)
         }
+        if (res.any { !safeSegment(it.name) } || res.map { it.name }.toSet().size != res.size) throw IOException("Invalid or ambiguous document names")
         return res
     }
 
     fun docId(path: String): String? {
+        if (!safeRelative(path, true)) throw IOException("Invalid document path")
         if (path.isEmpty()) return baseDocId
         cache[path]?.let { return it }
         val parent = path.substringBeforeLast('/', "")
@@ -169,39 +176,37 @@ class TreeSink(ctx: Context, tree: Uri, baseDocId: String = DocumentsContract.ge
     }
 
     override fun open(dir: String, name: String, overwrite: Boolean): OutputStream {
+        if (!safeRelative(dir, true) || !safeSegment(name)) throw IOException("Invalid document path")
         val pid = ensureDir(dir)
         val path = join(dir, name)
-        if (overwrite) {
-            src.docId(path)?.let { id ->
-                try {
-                    DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, id))
-                } catch (_: Exception) {
-                }
-                src.cacheRemove(path)
-            }
-        }
+        if (src.exists(path)) throw IOException("Destination document already exists")
         val created = DocumentsContract.createDocument(
             cr, DocumentsContract.buildDocumentUriUsingTree(tree, pid), mimeFor(name), name
         ) ?: throw IOException("createDocument failed: $path")
-        return cr.openOutputStream(created, "w") ?: throw IOException("openOutputStream failed: $path")
+        src.cacheInsert(path, DocumentsContract.getDocumentId(created))
+        return cr.openOutputStream(created, "w") ?: throw IOException("openOutputStream failed")
     }
 }
 
 fun copyTree(
     src: Source, srcDir: String, sink: Sink, dstDir: String,
-    overwrite: Boolean, onFile: (path: String, bytes: Long) -> Unit, cancelled: () -> Boolean
+    overwrite: Boolean, onFile: (path: String, bytes: Long) -> Unit, cancelled: () -> Boolean,
+    skipExisting: ((String) -> Boolean)? = null, onSkip: () -> Unit = {}
 ) {
     for (e in src.list(srcDir)) {
-        if (cancelled()) return
+        if (cancelled()) throw IOException("Copy cancelled")
+        if (!safeSegment(e.name) || !safeRelative(srcDir, true) || !safeRelative(dstDir, true)) throw IOException("Invalid backup path")
         val sp = join(srcDir, e.name)
         if (e.isDir) {
-            copyTree(src, sp, sink, join(dstDir, e.name), overwrite, onFile, cancelled)
+            copyTree(src, sp, sink, join(dstDir, e.name), overwrite, onFile, cancelled, skipExisting, onSkip)
         } else {
-            val ins = src.open(sp) ?: continue
-            ins.use { i ->
+            if (skipExisting?.invoke(join(dstDir, e.name)) == true) { onSkip(); continue }
+            val ins = src.open(sp) ?: throw IOException("Cannot open source file")
+            val bytes = ins.use { i ->
                 sink.open(dstDir, e.name, overwrite).use { o -> i.copyTo(o, 256 * 1024) }
             }
-            onFile(sp, e.size)
+            if (e.size > 0 && bytes != e.size) throw IOException("Source file changed during copy")
+            onFile(sp, bytes)
         }
     }
 }
