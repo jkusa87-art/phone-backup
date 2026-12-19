@@ -35,7 +35,7 @@ Folder [`android/`](android/) to aplikacja **Phone Backup by Paker** (Kotlin, be
 - zapis do `Pobrane/PhoneBackupByPaker/<model>_<data>` albo do dowolnego folderu (karta SD, chmura),
 - przywracanie z wybranego folderu, bez duplikatów; SMS-y wymagają chwilowego ustawienia aplikacji jako domyślnej do SMS.
 
-Gotowy plik: [`PhoneBackupByPaker.apk`](PhoneBackupByPaker.apk) (podpisany kluczem testowym – instalacja ręczna). Budowanie: `cd android && ./gradlew assembleRelease`.
+Oficjalne wydania APK: [GitHub Releases](https://github.com/jkusa87-art/phone-backup/releases/latest). Do aktualizacji aplikacji wymagany jest dotychczasowy podpis. Plik pomocniczy w katalogu strony może pochodzić ze starszej wersji. Budowanie: `cd android && ./gradlew assembleRelease`.
 
 **WhatsApp:** pliki `msgstore*.crypt14/15` są zaszyfrowane kluczem WhatsAppa – aplikacja kopiuje je bez zmian, a po przywróceniu odczyta je sam WhatsApp (na ten sam numer). Czatów nie da się „podejrzeć” poza WhatsAppem. Na Androidzie 11+ system wymaga jednorazowego wskazania folderu `Android/media/com.whatsapp`.
 
@@ -48,3 +48,7 @@ Jedna strona HTML bez zależności: ADB przez WebUSB (rdzeń z Debloat Pro) rozs
 GNU GPL v3.0 – zobacz plik [LICENSE](LICENSE). Nazwa „Phone Backup by Paker” i grafiki nie są objęte GPL.
 
 © 2026 jkusa87-art
+
+## Bezpieczeństwo przywracania
+
+Archiwum ZIP musi mieć bezpieczne, jednoznaczne ścieżki i zmieścić się w limitach rozpakowania; XML jest sprawdzany przed zapisem SMS i połączeń. Istniejące pliki WhatsApp nie są nadpisywane. Wynik przywracania rozróżnia zapisane, duplikaty oraz niepotwierdzone operacje. Przy częściowym błędzie zachowaj kopię i sprawdź stan docelowy przed ponowieniem. Kopie XML/VCF/ZIP nadal nie są szyfrowane: przechowuj je w chronionym miejscu. Testy sprzętowe i migracja kluczy starszych testowych APK nie zostały potwierdzone.

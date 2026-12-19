@@ -38,6 +38,10 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".AdbActivity" android:exported="true"
+            android:permission="android.permission.DUMP" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Skladniki wymagane, zeby system pozwolil na chwile ustawic aplikacje jako domyslna do SMS
              (tylko na czas przywracania wiadomosci). Nie odbieraja ani nie wysylaja wiadomosci. -->
         <receiver
