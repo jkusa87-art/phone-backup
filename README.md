@@ -47,7 +47,7 @@ Jedna strona HTML bez zależności: ADB przez WebUSB (rdzeń z Debloat Pro) rozs
 
 GNU GPL v3.0 – zobacz plik [LICENSE](LICENSE). Nazwa „Phone Backup by Paker” i grafiki nie są objęte GPL.
 
-© 2026 jkusa87-art
+© 2026 PakerSoft (pakersoft.com)
 
 ## Bezpieczeństwo przywracania
 

@@ -156,4 +156,4 @@ Gdy skończysz, możesz wyłączyć **Debugowanie USB** w Opcjach programisty.
 
 Pytania i błędy: [zgłoszenia na GitHubie](https://github.com/jkusa87-art/phone-backup/issues).
 
-© 2026 jkusa87-art · licencja GPL-3.0
+© 2026 PakerSoft (pakersoft.com) · licencja GPL-3.0

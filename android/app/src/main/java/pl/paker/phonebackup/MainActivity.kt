@@ -254,7 +254,7 @@ class MainActivity : Activity() {
 
         tvLog = text("", 12f, false, Ui.MUTED).apply { typeface = Typeface.MONOSPACE; setPadding(dp(4), dp(14), dp(4), 0) }
         root.addView(tvLog)
-        root.addView(text("GPL-3.0 · © 2026 jkusa87-art", 11f, false, 0xFF9A9A9F.toInt()).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
+        root.addView(text("GPL-3.0 · © 2026 PakerSoft (pakersoft.com)", 11f, false, 0xFF9A9A9F.toInt()).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
 
         val scroll = ScrollView(this).apply {
             setBackgroundColor(Ui.BG); clipToPadding = false; isVerticalScrollBarEnabled = false
