@@ -124,8 +124,8 @@ jobs:
           cp dist/PhoneBackup-Android.apk PhoneBackupByPaker.apk
           hash=$(sha256sum PhoneBackupByPaker.apk | cut -d' ' -f1)
           printf '{"version":"%s","versionCode":%s,"sha256":"%s"}\n' "$VERSION" "$CODE" "$hash" > helper-version.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "PakerSoft.com"
+          git config user.email "PakerSoft@gmail.com"
           git add PhoneBackupByPaker.apk helper-version.json
           git commit -m "Sync verified Android helper $tag"
           git push origin main

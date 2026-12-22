@@ -8,7 +8,7 @@ plugins {
 val ksFile = rootProject.file("keystore.properties")
 val ks = Properties().apply { if (ksFile.exists()) ksFile.inputStream().use { load(it) } }
 
-val appVersion: String = System.getenv("APP_VERSION") ?: "1.10.6"
+val appVersion: String = System.getenv("APP_VERSION") ?: "1.10.7"
 val appVersionCode: Int = appVersion.split(".").map { it.toInt() }.let { it[0] * 10000 + it.getOrElse(1) { 0 } * 100 + it.getOrElse(2) { 0 } }
 
 android {

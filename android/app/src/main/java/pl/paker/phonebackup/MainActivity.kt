@@ -254,6 +254,7 @@ class MainActivity : Activity() {
 
         tvLog = text("", 12f, false, Ui.MUTED).apply { typeface = Typeface.MONOSPACE; setPadding(dp(4), dp(14), dp(4), 0) }
         root.addView(tvLog)
+        root.addView(button(tr("Prześlij uwagi", "Send feedback")) { openFeedback() })
         root.addView(text("GPL-3.0 · © 2026 PakerSoft (pakersoft.com)", 11f, false, 0xFF9A9A9F.toInt()).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
 
         val scroll = ScrollView(this).apply {
@@ -278,6 +279,14 @@ class MainActivity : Activity() {
         }
         setContentView(frame)
         handleAuto(intent)
+    }
+
+    /** Formularz na pakersoft.com; przekazujemy tylko nazwę, wersję, system i język. */
+    private fun openFeedback() {
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
+        val url = "https://pakersoft.com/feedback/index.html#app=phone-backup&version=$version&platform=Android&lang=${tr("pl", "en")}"
+        try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+        catch (e: android.content.ActivityNotFoundException) { android.widget.Toast.makeText(this, "PakerSoft@gmail.com", android.widget.Toast.LENGTH_LONG).show() }
     }
 
     override fun onNewIntent(intent: Intent) {
