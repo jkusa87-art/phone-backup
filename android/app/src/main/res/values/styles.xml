@@ -3,9 +3,15 @@
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">#E8751A</item>
         <item name="android:colorAccent">#E8751A</item>
-        <item name="android:windowBackground">#F6F1E7</item>
-        <item name="android:statusBarColor">#F6F1E7</item>
-        <item name="android:navigationBarColor">#F6F1E7</item>
+        <item name="android:windowBackground">#F3F5F9</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
         <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="AppThemeDark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#E8751A</item>
+        <item name="android:colorAccent">#E8751A</item>
+        <item name="android:windowBackground">#0D1526</item>
+        <item name="android:statusBarColor">#13203A</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

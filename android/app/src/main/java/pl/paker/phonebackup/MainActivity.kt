@@ -36,7 +36,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-fun tr(pl: String, en: String) = if (Locale.getDefault().language == "pl") pl else en
 
 class Opts(
     val contacts: Boolean, val calls: Boolean, val sms: Boolean,
@@ -169,32 +168,59 @@ class MainActivity : Activity() {
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
     }
 
+    /** Standardowy pasek Paker: ikona i nazwa po lewej, jedyna ikona ustawień po prawej; nie przewija się z treścią. */
+    private fun topBar() = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        setBackgroundColor(Ui.CARD); setPadding(dp(12), dp(8), dp(12), dp(8))
+        addView(animatedLogo(), LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(10) })
+        addView(LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text("Phone Backup by Paker", 17f, true).apply { setPadding(0, 0, 0, 0); isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END })
+            addView(muted("v${appVersion()}", 12f).apply { setPadding(0, 0, 0, 0) })
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        addView(ImageView(this@MainActivity).apply {
+            setImageBitmap(PakerIcons.gear(dp(36), Ui.INK)); contentDescription = Lang.settings(); isClickable = true; isFocusable = true
+            setOnClickListener { showSettings() }
+        }, LinearLayout.LayoutParams(dp(36), dp(36)).apply { leftMargin = dp(8) })
+    }
+
+    private fun showSettings() {
+        if (busy) return // zmiana trybu odtwarza okno, a kopia właśnie trwa
+        val modes = listOf("auto", "light", "dark")
+        PakerSettings(this, Ui.dark).show(Lang.settings(), Lang.close(), Lang.themes(), modes.indexOf(prefs.getString("theme", "auto")).coerceAtLeast(0), Lang.language(), Lang.system(), Lang.NAMES, prefs.getString("lang", null),
+            listOf<Pair<String, () -> Unit>>(Lang.site() to { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://pakersoft.com/?app=phone-backup"))) } catch (_: Throwable) { } }),
+            onTheme = { prefs.edit().putString("theme", modes[it]).apply(); recreate() },
+            onLanguage = { prefs.edit().apply { if (it == null) remove("lang") else putString("lang", it) }.apply(); recreate() })
+    }
+
+    /** Tryb wybrany w ustawieniach obejmuje też okienka i pasek z innymi programami. */
+    override fun attachBaseContext(base: Context) {
+        val p = base.getSharedPreferences("paker", Context.MODE_PRIVATE)
+        Lang.choose(p.getString("lang", null))
+        val night = when (p.getString("theme", "auto")) { "light" -> false; "dark" -> true; else -> null }
+        val c = android.content.res.Configuration(base.resources.configuration)
+        if (night != null) c.uiMode = (c.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or (if (night) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO)
+        super.attachBaseContext(base.createConfigurationContext(c))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        Ui.apply((resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES)
+        setTheme(if (Ui.dark) R.style.AppThemeDark else R.style.AppTheme)
         super.onCreate(savedInstanceState)
+        window.statusBarColor = Ui.CARD
+        window.navigationBarColor = if (Ui.dark || Build.VERSION.SDK_INT >= 26) Ui.CARD else android.graphics.Color.BLACK
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = if (Ui.dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or (if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0)
         prefs = getSharedPreferences("paker", Context.MODE_PRIVATE)
         getExternalFilesDir(null) // tworzy folder files/ (dla trybu automatycznego z komputera)
         destTree = prefs.getString("destTree", null)?.let { Uri.parse(it) }
 
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(24)) }
 
-        // ---- naglowek (jak w Menedzerze Paker: biala karta z pomaranczowa ramka)
-        val titleBox = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(text("Phone Backup by Paker", 20f, true))
-            addView(muted("v${appVersion()}", 13f))
-        }
-        val headRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            addView(animatedLogo(), LinearLayout.LayoutParams(dp(72), dp(72)).apply { rightMargin = dp(12) })
-            addView(titleBox, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        }
-        root.addView(card(Ui.ACCENT,
-            headRow,
-            muted(tr(
-                "Kopia i przywracanie kontaktów, połączeń, SMS-ów i czatów WhatsApp. Dane zostają na telefonie, w wybranym przez Ciebie miejscu albo na Twoim koncie Google.",
-                "Back up and restore contacts, calls, SMS and WhatsApp chats. Data stays on the phone, in the place you choose or in your Google account."), 13f)
-                .apply { setPadding(0, dp(8), 0, 0) }
-        ).apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(4) })
+        root.addView(muted(tr(
+            "Kopia i przywracanie kontaktów, połączeń, SMS-ów i czatów WhatsApp. Dane zostają na telefonie, w wybranym przez Ciebie miejscu albo na Twoim koncie Google.",
+            "Back up and restore contacts, calls, SMS and WhatsApp chats. Data stays on the phone, in the place you choose or in your Google account."), 13f)
+            .apply { setPadding(dp(2), dp(4), dp(2), 0) })
 
         // ---- kopia
         cbContacts = check(tr("Kontakty (.vcf)", "Contacts (.vcf)"))
@@ -213,7 +239,7 @@ class MainActivity : Activity() {
         rbFolder.setOnCheckedChangeListener { _, _ -> updateDest() }
         rbGoogle.setOnCheckedChangeListener { _, _ -> updateDest() }
         updateDest()
-        if (intent?.getStringExtra("auto") == null) ui { consentFlow() }
+        if (intent?.getStringExtra("auto") == null && savedInstanceState == null) ui { consentFlow() }
 
         root.addView(card(Ui.LINE,
             section(tr("Zrób kopię", "Back up")),
@@ -254,7 +280,7 @@ class MainActivity : Activity() {
 
         tvLog = text("", 12f, false, Ui.MUTED).apply { typeface = Typeface.MONOSPACE; setPadding(dp(4), dp(14), dp(4), 0) }
         root.addView(tvLog)
-        root.addView(text("GPL-3.0 · © 2026 PakerSoft (pakersoft.com)", 11f, false, 0xFF9A9A9F.toInt()).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
+        root.addView(text("GPL-3.0 · © 2026 PakerSoft (pakersoft.com)", 11f, false, Ui.MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
 
         val scroll = ScrollView(this).apply {
             setBackgroundColor(Ui.BG); clipToPadding = false; isVerticalScrollBarEnabled = false
@@ -262,7 +288,9 @@ class MainActivity : Activity() {
         }
         // przewijana treść, a pod nią baner z innymi programami Paker
         val frame = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BG)
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.CARD)
+            addView(topBar())
+            addView(View(this@MainActivity).apply { setBackgroundColor(Ui.LINE) }, LinearLayout.LayoutParams(-1, dp(1)))
             addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(PakerAds.view(this@MainActivity, "phone-backup"))
             setOnApplyWindowInsetsListener { v, insets ->
@@ -509,7 +537,7 @@ class MainActivity : Activity() {
                     unzipTo(ins, dir) { c -> if (c % 20 == 0) status(tr("Rozpakowano plików: ", "Files unpacked: ") + c) }
                 }
                 ui { extractedDir?.deleteRecursively(); extractedDir = dir; restoreTree = null; restoreSrc = FileSource(dir, this); scanRestore() }
-                status(tr("Wczytano ($n plików).", "Loaded ($n files)."))
+                status(tr("Wczytano ({0} plików).", "Loaded ({0} files).", n))
             } catch (e: Throwable) {
                 log("✗ " + tr("Nie udało się wczytać kopii: ", "Could not load the backup: ") + (e.message ?: e.javaClass.simpleName))
                 status("")
@@ -736,7 +764,7 @@ class MainActivity : Activity() {
                 status(tr("Połączenia…", "Calls…"))
                 val (a, sk, failed) = src.open("calls.xml")!!.use { Restore.calls(this, it) { c -> status(tr("Połączenia: ", "Calls: ") + c) } }
                 if (failed > 0) errors++
-                log(tr("Połączenia: dodano $a, duplikaty $sk, niepotwierdzone $failed", "Calls: added $a, duplicates $sk, unconfirmed $failed"))
+                log(tr("Połączenia: dodano {0}, duplikaty {1}, niepotwierdzone {2}", "Calls: added {0}, duplicates {1}, unconfirmed {2}", a, sk, failed))
             } catch (e: Throwable) { fail("calls", e) }
             if (o.sms && src.exists("sms.xml")) try {
                 if (!isDefaultSms()) throw SecurityException(tr("to nie jest domyślna aplikacja SMS", "not the default SMS app"))
@@ -744,7 +772,7 @@ class MainActivity : Activity() {
                 val (a, sk, failed) = src.open("sms.xml")!!.use { Restore.sms(this, it) { c -> status("SMS: $c") } }
                 smsDone = failed == 0
                 if (failed > 0) errors++
-                log(tr("SMS: dodano $a, duplikaty $sk, niepotwierdzone $failed", "SMS: added $a, duplicates $sk, unconfirmed $failed"))
+                log(tr("SMS: dodano {0}, duplikaty {1}, niepotwierdzone {2}", "SMS: added {0}, duplicates {1}, unconfirmed {2}", a, sk, failed))
             } catch (e: Throwable) { fail("sms", e) }
             if (o.wa && src.exists("whatsapp") && statusFile == null) try {
                 val tree = waDstTree ?: throw IllegalStateException("no WhatsApp folder")
@@ -772,7 +800,7 @@ class MainActivity : Activity() {
                 }
                 if (conflicts > 0) {
                     errors++
-                    log(tr("Pominięto istniejące pliki WhatsApp: $conflicts. Nie zastąpiono ich.", "Existing WhatsApp files skipped: $conflicts. They were not overwritten."))
+                    log(tr("Pominięto istniejące pliki WhatsApp: {0}. Nie zastąpiono ich.", "Existing WhatsApp files skipped: {0}. They were not overwritten.", conflicts))
                 }
                 if (files == 0 && conflicts == 0) throw java.io.IOException("No matching WhatsApp files")
                 log("✓ WhatsApp: $files " + tr("plików. Teraz otwórz WhatsAppa, zweryfikuj ten sam numer i wybierz „Przywróć”.", "files. Now open WhatsApp, verify the same number and choose “Restore”."))

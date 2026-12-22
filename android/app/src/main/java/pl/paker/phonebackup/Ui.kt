@@ -9,14 +9,26 @@ import android.widget.CompoundButton
 
 /** Wspolny wyglad rodziny Paker (te same kolory i ksztalty co Menedzer Paker na Androida). */
 object Ui {
-    const val BG = 0xFFF6F1E7.toInt()
-    const val CARD = 0xFFFFFFFF.toInt()
-    const val INK = 0xFF2B2B30.toInt()
-    const val MUTED = 0xFF6B6B73.toInt()
-    const val ACCENT = 0xFFE8751A.toInt()
-    const val LINE = 0xFFE3DCCD.toInt()
-    const val OFF = 0xFFD6D2CC.toInt()
-    const val OFF_TEXT = 0xFF5D5D63.toInt()
+    var dark = false; private set
+    var BG = 0; private set
+    var CARD = 0; private set
+    var INK = 0; private set
+    var MUTED = 0; private set
+    var LINE = 0; private set
+    var OFF = 0; private set
+    var OFF_TEXT = 0; private set
+    var FIELD = 0; private set
+    val ACCENT = 0xFFE8751A.toInt()
+
+    init { apply(false) }
+
+    /** Kolory standardu Paker: jasne albo granatowe tło, białe lub ciemne karty, pomarańczowy przycisk główny. */
+    fun apply(night: Boolean) {
+        dark = night
+        fun c(light: Long, dark: Long) = (if (night) dark else light).toInt()
+        BG = c(0xFFF3F5F9, 0xFF0D1526); CARD = c(0xFFFFFFFF, 0xFF13203A); INK = c(0xFF1A2233, 0xFFE7ECF6); MUTED = c(0xFF5D6B82, 0xFF9AA7C0)
+        LINE = c(0xFFD5DAE3, 0xFF2A3550); OFF = c(0xFFE1E5EC, 0xFF222D45); OFF_TEXT = c(0xFF6B7588, 0xFF8290AB); FIELD = c(0xFFF3F5F9, 0xFF1A2742)
+    }
 
     fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
 
@@ -36,7 +48,7 @@ object Ui {
         b.setPadding(dp(ctx, 12), 0, dp(ctx, 12), 0)
         val bg = StateListDrawable()
         bg.addState(intArrayOf(-android.R.attr.state_enabled), round(ctx, OFF, 10))
-        bg.addState(intArrayOf(), if (primary) round(ctx, ACCENT, 10) else round(ctx, CARD, 10, LINE))
+        bg.addState(intArrayOf(), if (primary) round(ctx, ACCENT, 10) else round(ctx, FIELD, 10, LINE))
         b.background = bg
         b.setTextColor(
             ColorStateList(
@@ -50,10 +62,10 @@ object Ui {
     fun tint(c: CompoundButton) {
         c.buttonTintList = ColorStateList(
             arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(0xFFBDB6A8.toInt(), ACCENT, MUTED)
+            intArrayOf(OFF_TEXT, ACCENT, MUTED)
         )
         c.setTextColor(
-            ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()), intArrayOf(0xFF9A9A9F.toInt(), INK))
+            ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()), intArrayOf(OFF_TEXT, INK))
         )
     }
 }
