@@ -1,5 +1,7 @@
 # Phone Backup by Paker
 
+[English](README.en.md)
+
 **Kopia zapasowa telefonu z Androidem przez debugowanie USB (ADB) – prosto z przeglądarki.**
 *Back up an Android phone over USB debugging (ADB) – right in your browser.*
 
@@ -45,7 +47,7 @@ Jedna strona HTML bez zależności: ADB przez WebUSB (rdzeń z Debloat Pro) rozs
 
 ## Licencja
 
-GNU GPL v3.0 – zobacz plik [LICENSE](LICENSE). Nazwa „Phone Backup by Paker” i grafiki nie są objęte GPL.
+GNU GPL v3.0 – zobacz plik [LICENSE.txt](LICENSE.txt). Nazwa „Phone Backup by Paker” i grafiki nie są objęte GPL.
 
 © 2026 PakerSoft (pakersoft.com)
 
