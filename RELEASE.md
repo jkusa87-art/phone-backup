@@ -1,3 +1,5 @@
-## phone-backup 1.10.7
+## phone-backup 1.10.8
 
-Przycisk „Prześlij uwagi” w aplikacji i na stronie otwiera formularz na pakersoft.com z nazwą i wersją programu; zgłoszenia idą na PakerSoft@gmail.com.
+Linki i dolny pasek prowadzą na pakersoft.com. Android: przycisk „Prześlij uwagi” na dolnym pasku.
+
+Links and the bottom bar point to pakersoft.com. Android: “Send feedback” button in the bottom bar.

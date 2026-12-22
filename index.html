@@ -302,7 +302,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
   <details class="brand"><summary data-t="logS">Dziennik operacji</summary><div><pre id="log"></pre></div></details>
 </div></section>
 
-<footer><div class="wrap"><span data-t="foot">Phone Backup by Paker. Darmowy – wszystko dzieje się między przeglądarką a telefonem. Klucz ADB jest zapisany w tej przeglądarce (wspólny z Debloat Pro).</span> © 2026 PakerSoft (pakersoft.com) · <span data-t="lic">Licencja</span> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/jkusa87-art/phone-backup" data-t="src">Kod źródłowy</a> · <a id="fb" data-t="fb" href="https://pakersoft.com/feedback/index.html#app=phone-backup&version=1.10.7&platform=Web&lang=pl" target="_blank" rel="noopener">Prześlij uwagi</a> · <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" data-t="howtoF">Instrukcja dla początkujących</a> · <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro for Android by Paker</a></div></footer>
+<footer><div class="wrap"><span data-t="foot">Phone Backup by Paker. Darmowy – wszystko dzieje się między przeglądarką a telefonem. Klucz ADB jest zapisany w tej przeglądarce (wspólny z Debloat Pro).</span> © 2026 PakerSoft (pakersoft.com) · <span data-t="lic">Licencja</span> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/jkusa87-art/phone-backup" data-t="src">Kod źródłowy</a> · <a id="fb" data-t="fb" href="https://pakersoft.com/feedback/index.html#app=phone-backup&version=1.10.8&platform=Web&lang=pl" target="_blank" rel="noopener">Prześlij uwagi</a> · <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" data-t="howtoF">Instrukcja dla początkujących</a> · <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro for Android by Paker</a></div></footer>
 
 <script>
 let lang='pl';try{lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('paker.backup.lang')||((navigator.language||'').toLowerCase().startsWith('pl')?'pl':'en')}catch(e){}
@@ -373,7 +373,7 @@ const PLP={};document.querySelectorAll('[data-tp]').forEach(e=>PLP[e.dataset.tp]
 const ENP={aFilter:'Search…'};
 function applyLang(){
   document.documentElement.lang=lang;
-  $('fb').href='https://pakersoft.com/feedback/index.html#app=phone-backup&version=1.10.7&platform=Web&lang='+(lang==='en'?'en':'pl');
+  $('fb').href='https://pakersoft.com/feedback/index.html#app=phone-backup&version=1.10.8&platform=Web&lang='+(lang==='en'?'en':'pl');
   document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;const v=lang==='en'?EN[k]:PL[k];if(v!=null)e.innerHTML=v});
   document.querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=lang==='en'?ENP[e.dataset.tp]:PLP[e.dataset.tp]});
   document.querySelectorAll('.lang button[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
