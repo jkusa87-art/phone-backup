@@ -505,8 +505,9 @@ class MainActivity : Activity() {
         dialog(
             tr("Kopia gotowa – zapisz ją na Dysku Google", "Backup ready – save it to Google Drive"),
             tr(
-                "Wybrane konto: ${acct ?: "-"}. Plik ma ${f.length() / 1048576} MB. Na następnym ekranie (Zapisz na Dysku) wybierz konto Google i folder, potem stuknij Zapisz. Na innym telefonie wczytasz go z tego samego konta przyciskiem „Wczytaj kopię z konta Google”.",
-                "Chosen account: ${acct ?: "-"}. The file is ${f.length() / 1048576} MB. On the next screen (Save to Drive) choose the Google account and folder, then tap Save. On another phone load it from the same account with “Load backup from Google account”."
+                "Wybrane konto: {0}. Plik ma {1} MB. Na następnym ekranie (Zapisz na Dysku) wybierz konto Google i folder, potem stuknij Zapisz. Na innym telefonie wczytasz go z tego samego konta przyciskiem „Wczytaj kopię z konta Google”.",
+                "Chosen account: {0}. The file is {1} MB. On the next screen (Save to Drive) choose the Google account and folder, then tap Save. On another phone load it from the same account with “Load backup from Google account”.",
+                acct ?: "-", f.length() / 1048576
             )
         ) {
             try { startActivity(Intent(send).setPackage("com.google.android.apps.docs")) }

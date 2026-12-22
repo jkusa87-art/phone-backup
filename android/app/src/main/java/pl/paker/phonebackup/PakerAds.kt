@@ -79,7 +79,7 @@ object PakerAds {
 
     /** „Prześlij uwagi”: Centrum zgłoszeń, skąd e-mail idzie na pakersoft@gmail.com. Przekazujemy tylko program, wersję, platformę i język. */
     fun feedbackButton(context: Context, me: String, dark: Boolean): View {
-        val lang = Locale.getDefault().language
+        val lang = Lang.code()
         val title = FEEDBACK[lang] ?: FEEDBACK.getValue("en")
         fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
         return TextView(context).apply {
@@ -105,7 +105,7 @@ object PakerAds {
 
     private fun render(bar: LinearLayout, dir: File, item: Item, dark: Boolean) {
         val context = bar.context
-        val pl = Locale.getDefault().language == "pl"
+        val pl = Lang.code() == "pl"
         val ink = if (dark) Color.WHITE else Color.parseColor("#1d1d1f")
         fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
         fun label(value: String, color: Int) = TextView(context).apply {
