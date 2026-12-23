@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "Phone Backup by Paker"
 !define EXE "Phone Backup by Paker.exe"
 !ifndef VERSION
-  !define VERSION "1.13.2"
+  !define VERSION "1.13.3"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
