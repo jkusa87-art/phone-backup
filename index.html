@@ -45,8 +45,8 @@ header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-betw
 header h1{font-size:clamp(28px,4vw,44px);font-weight:800}
 header h1 small{font-weight:800;font-size:.55em;color:var(--acc);margin-left:4px;vertical-align:.35em;border:2px solid var(--acc);border-radius:6px;padding:0 6px}
 header h1 .by{font-weight:500;font-size:.45em;opacity:.75;white-space:nowrap}
-header .sub{margin:6px 0 0;font-size:clamp(17px,2vw,21px);font-weight:700;color:var(--bg)}
-header p{margin:4px 0 0;color:light-dark(#cfcac3,#5f5a54);max-width:62ch}
+.intro .sub{margin:6px 0 0;font-size:clamp(17px,2vw,21px);font-weight:700;color:var(--bg)}
+.intro p{margin:4px 0 0;color:light-dark(#cfcac3,#5f5a54);max-width:62ch}
 .hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1.5px solid currentColor;font-weight:700;font-size:14px;white-space:nowrap}
 .chip i{width:10px;height:10px;border-radius:50%;background:#888}.chip.on i{background:#4cc35f}
@@ -138,8 +138,8 @@ footer{padding:28px 0 60px;color:var(--mute);font-size:14px}footer a{color:inher
 .card,.cat,details.brand,.info{border-radius:16px}
 .info{background:var(--panel);border:1.5px solid var(--line);border-left:1.5px solid var(--line)}
 header{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-top:0;border-left:0;border-right:0;border-bottom:2px solid var(--acc)}
-header .sub{color:var(--ink)}
-header p{color:var(--mute)}
+.intro .sub{color:var(--ink)}
+.intro p{color:var(--mute)}
 header .brandrow{display:flex;gap:16px;align-items:center}
 header .logo{width:72px;height:72px;flex:none}
 .lang[aria-label]{border-color:var(--line)}
@@ -154,14 +154,24 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
 <script src="paker-theme.js"></script>
 </head>
 <body>
+<style>
+/* nagłówek jak w programach Paker: ikona, nazwa i kółka w prawym rogu w jednym rzędzie; opis pod spodem na całą szerokość */
+header{padding:8px 0}header .brandrow{align-items:center;gap:12px;min-width:0}header .logo{width:44px;height:44px;border-radius:10px}
+header h1{font-size:clamp(21px,2.4vw,28px);line-height:1.15}header h1 .by{font-size:13px}
+.intro{padding:14px 0 12px}.intro .wrap{display:flex;gap:12px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.intro .sub{margin:0}
+@media(max-width:560px){header h1 .by{display:block;margin-top:1px}header .logo{width:40px;height:40px}header h1{font-size:20px}nav.steps{top:var(--hh,60px)}
+.intro .sub{font-size:16px}.intro p:not(.sub){font-size:14px}html{scroll-padding-top:calc(var(--hh,60px) + 60px)}}
+</style>
 <header><div class="wrap">
-  <div class="brandrow"><img class="logo" id="appLogo" src="icon.png" data-anim="assets/icon-anim.webp" alt="" width="72" height="72">
-  <div><h1>Phone <small>Backup</small> <span class="by">by Paker</span></h1>
-  <p class="sub" data-t="sub">Kopia zapasowa telefonu z Androidem przez debugowanie USB (ADB)</p>
-  <p data-t="tag">Zdjęcia, filmy, pliki, kontakty, aplikacje i WhatsApp – prosto na dysk komputera, kablem, bez chmury i bez instalowania programów. Przywracanie na ten sam albo nowy telefon.</p></div></div>
+  <div class="brandrow"><img class="logo" id="appLogo" src="icon.png" data-anim="assets/icon-anim.webp" alt="" width="44" height="44">
+  <div><h1>Phone <small>Backup</small> <span class="by">by Paker</span></h1></div></div>
+</div></header>
+<div class="intro"><div class="wrap">
+  <div><p class="sub" data-t="sub">Kopia zapasowa telefonu z Androidem przez debugowanie USB (ADB)</p>
+  <p data-t="tag">Zdjęcia, filmy, pliki, kontakty, aplikacje i WhatsApp – prosto na dysk komputera, kablem, bez chmury i bez instalowania programów. Przywracanie na ten sam albo nowy telefon.</p></div>
   <div class="hr"><a class="btn sm" id="bStart" href="start.html" hidden style="text-decoration:none;display:inline-flex;align-items:center" data-t="toStart">← Ekran startowy</a><span class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="true">PL</button><button data-lang="en" aria-pressed="false">EN</button></span>
   <span class="chip" id="chip"><i></i><span id="chipTxt"></span></span></div>
-</div></header>
+</div></div>
 <nav class="steps"><div class="wrap">
   <a href="#krok1" data-t="n1">1. Debugowanie USB</a><a href="#krok2" data-t="n2">2. Połączenie</a><a href="#krok3" data-t="n3">3. Kopia zapasowa</a><a href="#krok4" data-t="n4">4. Przywracanie</a><a href="#krok5" data-t="n5">5. Czego nie skopiuje</a>
 </div></nav>
