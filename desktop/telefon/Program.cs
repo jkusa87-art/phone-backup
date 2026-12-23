@@ -7,9 +7,10 @@ Console.OutputEncoding = new UTF8Encoding(false);
 var outp = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
 static string One(string? s) => (s ?? "").Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ').Trim();
 static long Unix(DateTime? d) => d is { Year: > 1980 } x ? new DateTimeOffset(x).ToUnixTimeSeconds() : 0;
+using var manager = new MediaDeviceManager();
 MediaDevice Open(string id)
 {
-    var d = MediaDevice.GetDevices().FirstOrDefault(x => x.DeviceId == id) ?? throw new IOException("brak telefonu");
+    var d = manager.GetDevices().FirstOrDefault(x => x.DeviceId == id) ?? throw new IOException("brak telefonu");
     d.Connect(MediaDeviceAccess.GenericRead); return d;
 }
 try
@@ -17,7 +18,7 @@ try
     switch (args.Length > 0 ? args[0] : "")
     {
         case "lista":
-            foreach (var d in MediaDevice.GetDevices())
+            foreach (var d in manager.GetDevices())
             {
                 string name = "", maker = "", model = ""; int roots = -1;
                 try { name = d.FriendlyName; } catch { }
