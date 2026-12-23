@@ -1,5 +1,5 @@
 <!-- PAKER:START -->
-<p align="center"><a href="https://pakersoft.com/?app=phone-backup"><img src=".github/readme/baner-en.png" width="100%" alt="Phone Backup by Paker – backs up SMS, calls, contacts and WhatsApp – also to your Google account"></a></p>
+<p align="center"><a href="https://pakersoft.com/?app=phone-backup"><img src=".github/readme/baner-en.png" width="100%" alt="Phone Backup by Paker – moves everything from phone to computer (test version)"></a></p>
 
 <p align="center"><a href="README.md">🇵🇱 Polski</a> &nbsp;|&nbsp; <b>🇬🇧 English</b></p>
 
@@ -7,15 +7,15 @@
   <a href="https://github.com/jkusa87-art/phone-backup/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/phone-backup?label=download&style=for-the-badge&color=f08a24" alt="Latest version"></a>
   <a href="https://github.com/jkusa87-art/phone-backup/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/phone-backup/total?label=downloads&style=for-the-badge" alt="Downloads"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
-  <img src="https://img.shields.io/badge/platform-Android-blue?style=for-the-badge" alt="Android">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Android">
   <a href="https://pakersoft.com/?app=phone-backup"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
 # Phone Backup by Paker
 
-**Backs up SMS, calls, contacts and WhatsApp – also to your Google account.**
+**Moves everything from phone to computer (test version).**
 
-Back up and restore SMS, call log, contacts and WhatsApp chats (SMS Backup & Restore compatible format). Save the backup on the phone, in a chosen folder or in your Google account (Drive) and load it on another phone. Android app and a browser tool over USB.
+The Windows program copies photos, videos, recordings and documents from Android by cable, and photos and videos from iPhone, without USB debugging. Back up and restore SMS, call log, contacts and WhatsApp chats (SMS Backup & Restore compatible format). Save the backup on the phone, in a chosen folder or in your Google account (Drive) and load it on another phone. Android app and a browser tool over USB.
 
 ## 📥 Download
 
@@ -23,7 +23,10 @@ Always the latest version. Free, no account needed.
 
 | System | File |
 |---|---|
+| **Windows 10 and 11** | [`PhoneBackup-Windows.exe`](https://github.com/jkusa87-art/phone-backup/releases/latest/download/PhoneBackup-Windows.exe) |
 | **Android** | [`PhoneBackup-Android.apk`](https://github.com/jkusa87-art/phone-backup/releases/latest/download/PhoneBackup-Android.apk) |
+
+Windows may show a SmartScreen warning because the files have no paid digital signature. Checksums are in `SHA256SUMS.txt` next to the release.
 
 No installation: **[open in the browser](https://pakersoft.com/phone-backup/)**.
 

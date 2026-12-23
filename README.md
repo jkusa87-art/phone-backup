@@ -1,5 +1,5 @@
 <!-- PAKER:START -->
-<p align="center"><a href="https://pakersoft.com/?app=phone-backup"><img src=".github/readme/baner-pl.png" width="100%" alt="Kopia telefonu by Paker – kopia SMS-ów, połączeń, kontaktów i WhatsAppa – także na konto Google"></a></p>
+<p align="center"><a href="https://pakersoft.com/?app=phone-backup"><img src=".github/readme/baner-pl.png" width="100%" alt="Kopia telefonu by Paker – przeniesie wszystko z telefonu na komputer (wersja testowa)"></a></p>
 
 <p align="center"><b>🇵🇱 Polski</b> &nbsp;|&nbsp; <a href="README.en.md">🇬🇧 English</a></p>
 
@@ -7,15 +7,15 @@
   <a href="https://github.com/jkusa87-art/phone-backup/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/phone-backup?label=pobierz&style=for-the-badge&color=f08a24" alt="Najnowsza wersja"></a>
   <a href="https://github.com/jkusa87-art/phone-backup/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/phone-backup/total?label=pobrania&style=for-the-badge" alt="Liczba pobrań"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/licencja-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
-  <img src="https://img.shields.io/badge/działa%20na-Android-blue?style=for-the-badge" alt="Android">
+  <img src="https://img.shields.io/badge/działa%20na-Windows%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Android">
   <a href="https://pakersoft.com/?app=phone-backup"><img src="https://img.shields.io/badge/strona-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
 # Kopia telefonu by Paker
 
-**Kopia SMS-ów, połączeń, kontaktów i WhatsAppa – także na konto Google.**
+**Przeniesie wszystko z telefonu na komputer (wersja testowa).**
 
-Kopia i przywracanie SMS-ów, historii połączeń, kontaktów i czatów WhatsApp (format zgodny z SMS Backup & Restore). Kopię zapiszesz na telefonie, w wybranym folderze albo na koncie Google (Dysk) i wczytasz na innym telefonie. Aplikacja na Androida i narzędzie w przeglądarce przez USB.
+Program na Windows kopiuje kablem zdjęcia, filmy, nagrania i dokumenty z Androida, a z iPhone’a zdjęcia i filmy, bez debugowania USB. Kopia i przywracanie SMS-ów, historii połączeń, kontaktów i czatów WhatsApp (format zgodny z SMS Backup & Restore). Kopię zapiszesz na telefonie, w wybranym folderze albo na koncie Google (Dysk) i wczytasz na innym telefonie. Aplikacja na Androida i narzędzie w przeglądarce przez USB.
 
 ## 📥 Pobierz
 
@@ -23,7 +23,10 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 
 | System | Plik |
 |---|---|
+| **Windows 10 i 11** | [`PhoneBackup-Windows.exe`](https://github.com/jkusa87-art/phone-backup/releases/latest/download/PhoneBackup-Windows.exe) |
 | **Android** | [`PhoneBackup-Android.apk`](https://github.com/jkusa87-art/phone-backup/releases/latest/download/PhoneBackup-Android.apk) |
+
+Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.
 
 Bez instalowania: **[otwórz w przeglądarce](https://pakersoft.com/phone-backup/)**.
 
