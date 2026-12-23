@@ -7,10 +7,10 @@ Console.OutputEncoding = new UTF8Encoding(false);
 var outp = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
 static string One(string? s) => (s ?? "").Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ').Trim();
 static long Unix(DateTime? d) => d is { Year: > 1980 } x ? new DateTimeOffset(x).ToUnixTimeSeconds() : 0;
-using var manager = new MediaDeviceManager();
+var manager = MediaDeviceManager.Instance;
 MediaDevice Open(string id)
 {
-    var d = manager.GetDevices().FirstOrDefault(x => x.DeviceId == id) ?? throw new IOException("brak telefonu");
+    var d = (manager.GetDevices() ?? []).FirstOrDefault(x => x.DeviceId == id) ?? throw new IOException("brak telefonu");
     d.Connect(MediaDeviceAccess.GenericRead); return d;
 }
 try
@@ -18,12 +18,12 @@ try
     switch (args.Length > 0 ? args[0] : "")
     {
         case "lista":
-            foreach (var d in manager.GetDevices())
+            foreach (var d in manager.GetDevices() ?? [])
             {
                 string name = "", maker = "", model = ""; int roots = -1;
-                try { name = d.FriendlyName; } catch { }
-                try { maker = d.Manufacturer; } catch { }
-                try { model = d.Description; } catch { }
+                try { name = d.FriendlyName ?? ""; } catch { }
+                try { maker = d.Manufacturer ?? ""; } catch { }
+                try { model = d.Description ?? ""; } catch { }
                 try { d.Connect(MediaDeviceAccess.GenericRead); try { model = d.Model ?? model; } catch { } roots = d.GetDirectoryInfo(@"\").EnumerateDirectories().Count(); d.Disconnect(); } catch { }
                 outp.WriteLine(string.Join('\t', "telefon", One(d.DeviceId), One(name), One(maker), One(model), roots));
             }
