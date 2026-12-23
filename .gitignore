@@ -1,0 +1,11 @@
+node_modules
+node_modules/
+desktop/dist/
+desktop/app/
+desktop/telefon.exe
+desktop/telefon/bin/
+desktop/telefon/obj/
+desktop/installer/uninstall-files.nsh
+android/.gradle/
+android/build/
+android/app/build/

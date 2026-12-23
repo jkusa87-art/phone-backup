@@ -159,7 +159,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
   <div><h1>Phone <small>Backup</small> <span class="by">by Paker</span></h1>
   <p class="sub" data-t="sub">Kopia zapasowa telefonu z Androidem przez debugowanie USB (ADB)</p>
   <p data-t="tag">Zdjęcia, filmy, pliki, kontakty, aplikacje i WhatsApp – prosto na dysk komputera, kablem, bez chmury i bez instalowania programów. Przywracanie na ten sam albo nowy telefon.</p></div></div>
-  <div class="hr"><span class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="true">PL</button><button data-lang="en" aria-pressed="false">EN</button></span>
+  <div class="hr"><a class="btn sm" id="bStart" href="start.html" hidden style="text-decoration:none;display:inline-flex;align-items:center" data-t="toStart">← Ekran startowy</a><span class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="true">PL</button><button data-lang="en" aria-pressed="false">EN</button></span>
   <span class="chip" id="chip"><i></i><span id="chipTxt"></span></span></div>
 </div></header>
 <nav class="steps"><div class="wrap">
@@ -365,7 +365,7 @@ i4c:'Contacts: if the import does not open by itself, open <b class="path">Conta
 h5:'What this version can’t copy',
 lim:'<li><b>Passwords</b> – Android does not allow reading them over USB. Use Google Password Manager sync (same account on the new phone) or export them manually: <b class="path">Google settings → Password Manager → Settings → Export passwords</b> (a CSV file – keep it safe and delete it after importing).</li><li><b>App data</b> (sign-ins, settings, game progress) – not accessible without root. Only the apps themselves are copied.</li><li><b>MMS, RCS and message attachments</b> – the helper app copies only SMS text. WhatsApp photos are in the WhatsApp backup, while MMS and RCS (Google Messages) stay in the Google backup (<b class="path">Settings → Google → Backup</b>).</li><li><b>WhatsApp with end-to-end encryption</b> (<span class="mono">.crypt15</span> files) – the backup is transferred, but when restoring WhatsApp asks for the password or 64-digit key. Without it the chats cannot be read. It can only be restored to the same phone number.</li><li><b>Data in other apps’ <span class="mono">Android/data</span> folders</b> – not copied.</li>',
 logS:'Operation log',
-foot:'Phone Backup by Paker. Free – everything happens between the browser and the phone. The ADB key is stored in this browser (shared with Debloat Pro).',
+toStart:'← Start screen',foot:'Phone Backup by Paker. Free – everything happens between the browser and the phone. The ADB key is stored in this browser (shared with Debloat Pro).',
 lic:'Licence',src:'Source code',fb:'Send feedback',howto:'<b>First time?</b> <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" target="_blank" rel="noopener">Step-by-step guide with screenshots (Polish) ↗</a>',howtoF:'Beginner’s guide (Polish)'
 };
 const PL={};document.querySelectorAll('[data-t]').forEach(e=>PL[e.dataset.t]=e.innerHTML);
@@ -1162,6 +1162,8 @@ $('bConn').onclick=connect;$('bDisc').onclick=disconnect;
 {const ph=$('phTap'),go=()=>{if(busy)return;if(adb)disconnect();else connect()};ph.onclick=go;ph.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
 if(!navigator.usb||!window.showDirectoryPicker){$('noApi').hidden=false;$('noApi').innerHTML=tr('Ta przeglądarka nie obsługuje WebUSB albo zapisu do folderów na dysku. Otwórz stronę w <b>Chrome</b>, <b>Edge</b> lub <b>Operze</b> na komputerze (Windows, macOS, Linux, ChromeOS).','This browser does not support WebUSB or saving to folders on disk. Open the page in <b>Chrome</b>, <b>Edge</b> or <b>Opera</b> on a computer (Windows, macOS, Linux, ChromeOS).')}
 applyLang();
+/* program na komputer: powrót do wyboru rodzaju kopii */
+if(window.pakerTelefon){$('bStart').hidden=false;$('bStart').onclick=e=>{if(busy&&!confirm(tr('Kopia trwa – przerwać i wrócić?','A backup is running – stop and go back?')))e.preventDefault()}}else $('bStart').remove();
 </script>
 <script src="paker-ads.js" data-app="phone-backup" defer></script>
 <script>/* animowana ikona programu: po najechaniu lub dotknięciu, jak na stronie i w Menedżerze */

@@ -1,0 +1,12 @@
+const a = require('assert'), K = require('./kopia.js');
+const t = { '\\Pamięć\\DCIM\\Camera\\a.jpg': 'photos', '\\Internal Storage\\DCIM\\100APPLE\\IMG_1.HEIC': 'photos', '\\P\\DCIM\\x.MOV': 'videos', '\\P\\Recordings\\Voice Recorder\\n.m4a': 'recordings', '\\P\\MIUI\\sound_recorder\\call_rec\\x.mp3': 'music', '\\P\\Music\\x.mp3': 'music', '\\P\\Android\\media\\com.whatsapp\\WhatsApp\\Media\\WhatsApp Images\\i.jpg': 'messengers', '\\P\\Download\\umowa.pdf': 'downloads', '\\P\\Documents\\umowa.pdf': 'documents', '\\P\\Download\\foto.jpg': 'photos', '\\P\\kontakty.vcf': 'backups', '\\P\\x.apk': 'other' };
+for (const k in t) a.strictEqual(K.kind(k), k.includes('sound_recorder') ? 'recordings' : t[k], k);
+const f = K.parse('\\Pam\\DCIM\\a.jpg\t100\t1700000000\n\\SD\\DCIM\\a.jpg\t7\t0\n\\Pam\\zł:o\\b?.mp4\t50\t0\nśmieć\n');
+a.strictEqual(f.length, 3); a.deepStrictEqual(f[1].rel, ['SD', 'DCIM', 'a.jpg']); a.deepStrictEqual(f[2].rel, ['zł_o', 'b_.mp4']);
+const n = Object.fromEntries(K.KINDS.map((k) => [k, k]));
+let p = K.plan(f, ['photos'], n, () => -1); a.strictEqual(p.jobs.length, 2); a.strictEqual(p.size, 107);
+p = K.plan(f, ['photos', 'videos'], n, (r) => (r.join('/') === 'photos/DCIM/a.jpg' ? 100 : -1)); a.strictEqual(p.skipped, 1); a.strictEqual(p.jobs.length, 2);
+p = K.plan(K.parse('\\P\\a?.jpg\t1\t0\n\\P\\a*.jpg\t2\t0'), ['photos'], n, () => -1); a.deepStrictEqual(p.jobs.map((j) => j.rel[1]), ['a_.jpg', 'a_ (1).jpg']);
+a.strictEqual(K.safe('..\\..\\x'), '.._.._x'); a.strictEqual(K.safe('CON.txt'), '_CON.txt');
+a.strictEqual(K.title({ maker: 'samsung', model: 'SM-S911B' }), 'Samsung SM-S911B'); a.strictEqual(K.title({ maker: 'Apple Inc.', model: 'iPhone 15' }), 'iPhone 15'); a.ok(K.isApple({ maker: 'Apple Inc.' }));
+console.log('Kopia OK');

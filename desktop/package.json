@@ -1,0 +1,17 @@
+{
+  "name": "phone-backup-by-paker",
+  "version": "1.12.0",
+  "description": "Phone Backup by Paker",
+  "main": "main.js",
+  "author": "PakerSoft (https://pakersoft.com)",
+  "license": "GPL-3.0",
+  "scripts": { "sync": "node sync.js", "start": "node sync.js && electron .", "dist:win": "node sync.js && electron-builder --win dir --publish never", "dist": "node sync.js && electron-builder --linux AppImage --publish never" },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.pakersoft.phonebackup",
+    "productName": "Phone Backup by Paker",
+    "files": ["main.js", "preload.js", "kopia.js", "icon.png", "app/**/*"],
+    "win": { "target": "dir", "icon": "installer/icon.ico", "extraResources": [{ "from": "telefon.exe", "to": "telefon.exe" }] },
+    "linux": { "target": ["AppImage"], "icon": "icon.png", "category": "Utility", "artifactName": "PhoneBackup-Linux.${ext}" }
+  }
+}
