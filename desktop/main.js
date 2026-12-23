@@ -2,10 +2,11 @@
 /* Kopia telefonu by Paker (Windows, Linux). Ekran startowy: szybka kopia bez debugowania (telefon.exe, MTP) oraz pełna kopia Androida (ta sama strona co na pakersoft.com, WebUSB). */
 const { app, BrowserWindow, ipcMain, Menu, shell, dialog, session, protocol, net } = require('electron');
 const path = require('path'), fs = require('fs'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
-const K = require('./kopia.js');
+const { Worker } = require('worker_threads');
+const K = require('./kopia.js'), IP = require('./iphone.js');
 const HELPER = process.env.PAKER_TELEFON || path.join(app.isPackaged ? process.resourcesPath : __dirname, 'telefon.exe');
 const canMtp = process.platform === 'win32' || !!process.env.PAKER_TELEFON, ORIGIN = 'app://telefon';
-let win = null, job = null, scan = null;
+let win = null, job = null, scan = null, ipOut = '', ipExtra = [];
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 Menu.setApplicationMenu(null);
 const cfgFile = () => path.join(app.getPath('userData'), 'kopia.json');
@@ -62,7 +63,7 @@ else {
   ipcMain.handle('tekst', (e, t) => { if (mine(e) && typeof t === 'string') fs.writeFileSync(cfgFile(), JSON.stringify(Object.assign(cfg(), { stopText: t.slice(0, 300) }))); });
   ipcMain.handle('stop', (e) => { if (mine(e) && job) { job.stopped = true; job.kill(); } });
   ipcMain.handle('skan', async (e, id) => {
-    if (!mine(e) || job || typeof id !== 'string') return null; scan = null;
+    if (!mine(e) || job || typeof id !== 'string') return null; scan = null; ipOut = '';
     if (listing) await listing.catch(() => {});
     const d = (await phones()).find((x) => x.id === id), out = path.join(app.getPath('temp'), 'paker-skan-' + process.pid + '.txt'); if (!d) return { error: 'gone' };
     const r = await run(['skan', id, out], (c) => { if (c[0] === 'plikow') send({ found: +c[1] }); });
@@ -89,5 +90,18 @@ else {
     if (res.bad.length) { try { fs.writeFileSync(path.join(dir, 'nieskopiowane.txt'), '\ufeff' + res.bad.join('\r\n')); } catch (x) { /* lista jest też na ekranie */ } }
     res.badCount = res.bad.length; res.bad = res.bad.slice(0, 5); void stopped; return res;
   });
-  ipcMain.handle('otworz', (e) => { if (mine(e)) { const d = scan ? path.join(base(), scan.device.title) : base(); shell.openPath(fs.existsSync(d) ? d : app.getPath('downloads')).catch(() => {}); } });
+  /* iPhone: kopia zrobiona programem Apple; odczyt w osobnym wątku */
+  ipcMain.handle('ip-lista', (e) => (mine(e) ? IP.list(ipExtra) : []));
+  ipcMain.handle('ip-folder', async (e) => { if (!mine(e)) return null; const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'] }); if (r.canceled || !r.filePaths[0]) return null; ipExtra = [r.filePaths[0]].concat(ipExtra).slice(0, 5); return IP.list(ipExtra); });
+  ipcMain.handle('ip-zapisz', (e, o) => {
+    if (!mine(e) || job || !o || typeof o !== 'object') return null; const b = IP.list(ipExtra).find((x) => x.dir === o.dir); if (!b) return { error: 'read' };
+    const names = {}; for (const k of ['contacts', 'messages', 'calls', 'memos', 'person', 'phone', 'company', 'note', 'date', 'kind', 'time', 'outgoing', 'incoming', 'missed']) names[k] = String((o.names && o.names[k]) || k).slice(0, 80);
+    const out = path.join(base(), K.safe(b.name + ' ' + new Date(b.date).toISOString().slice(0, 10))), data = { dir: b.dir, password: String(o.password || ''), tmp: app.getPath('temp'), out, what: (Array.isArray(o.what) ? o.what : []).filter((k) => ['contacts', 'messages', 'calls', 'memos'].includes(k)), names, lang: /^[a-z]{2}$/.test(o.lang) ? o.lang : 'en' };
+    return new Promise((res) => {
+      const w = new Worker(path.join(__dirname, 'iphone.js').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep), { workerData: { paker: 'iphone', job: data } }); let end = null; job = { kill: () => w.terminate() };
+      w.on('message', (m) => { if (m.tell) send(m.tell); else end = m; }); w.on('error', (x) => { end = end || { error: 'read', detail: x.message }; });
+      w.on('exit', () => { job = null; try { for (const f of fs.readdirSync(data.tmp)) if (f.startsWith('paker-iphone-' + process.pid + '-')) fs.rmSync(path.join(data.tmp, f), { force: true }); } catch (x) { /* nic nie zostało */ } if (end && end.done) ipOut = out; res(end ? end.done || { error: end.error } : { error: 'read' }); });
+    });
+  });
+  ipcMain.handle('otworz', (e) => { if (mine(e)) { const d = ipOut || (scan ? path.join(base(), scan.device.title) : base()); shell.openPath(fs.existsSync(d) ? d : app.getPath('downloads')).catch(() => {}); } });
 }

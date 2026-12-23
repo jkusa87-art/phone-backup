@@ -1,7 +1,9 @@
-## phone-backup 1.12.1
+## phone-backup 1.13.0
 
-- Strona i okno pełnej kopii: krótki nagłówek z nazwą i ikonami w jednym rzędzie, opis pod spodem na całą szerokość. Na telefonie nic nie jest ściśnięte.
-- W przeglądarce w rogu są gwiazdka i koło zębate ze standardowym oknem ustawień.
+- Nowość: **kontakty i wiadomości z iPhone'a**. Zrób kopię iPhone'a programem „Urządzenia Apple” albo iTunes, a program zapisze z niej kontakty (.vcf i .csv), SMS-y i iMessage z załącznikami (czytelne strony, jedna na rozmowę), historię połączeń i nagrania głosowe.
+- Kopię zaszyfrowaną otworzysz swoim hasłem. Hasło i dane zostają na Twoim komputerze.
+- Wersja testowa: sprawdzone na sztucznej kopii, jeszcze nie na prawdziwych iPhone'ach. Daj znać, jak działa.
 
-- Web page and full-backup window: a compact header with name and icons in one row and the description below at full width.
-- In the browser the corner now has the star and the gear with the standard settings window.
+- New: **iPhone contacts and messages**. Back up the iPhone with “Apple Devices” or iTunes and the program saves contacts (.vcf and .csv), SMS and iMessage with attachments (readable pages, one per conversation), call history and voice memos.
+- Encrypted backups open with your password. The password and the data stay on your computer.
+- Test version: checked on a synthetic backup, not yet on real iPhones. Let us know how it works.
