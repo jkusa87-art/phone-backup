@@ -9,4 +9,5 @@ p = K.plan(f, ['photos', 'videos'], n, (r) => (r.join('/') === 'photos/DCIM/a.jp
 p = K.plan(K.parse('\\P\\a?.jpg\t1\t0\n\\P\\a*.jpg\t2\t0'), ['photos'], n, () => -1); a.deepStrictEqual(p.jobs.map((j) => j.rel[1]), ['a_.jpg', 'a_ (1).jpg']);
 a.strictEqual(K.safe('..\\..\\x'), '.._.._x'); a.strictEqual(K.safe('CON.txt'), '_CON.txt');
 a.strictEqual(K.title({ maker: 'samsung', model: 'SM-S911B' }), 'Samsung SM-S911B'); a.strictEqual(K.title({ maker: 'Apple Inc.', model: 'iPhone 15' }), 'iPhone 15'); a.ok(K.isApple({ maker: 'Apple Inc.' }));
+a.ok(K.isPhone({ id: '\\\\?\\usb#vid_04e8&pid_6860#r5#{6ac27878}' })); a.ok(!K.isPhone({ id: '\\\\?\\swd#wpdbusenum#_??_usbstor#disk&ven_kingston#{6ac27878}' }));
 console.log('Kopia OK');

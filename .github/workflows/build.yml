@@ -106,7 +106,7 @@ jobs:
           dotnet publish desktop/telefon/telefon.csproj -c Release -o out
           if ($LASTEXITCODE) { throw 'telefon.exe' }
           Copy-Item out/telefon.exe desktop/telefon.exe
-          $o = & desktop/telefon.exe lista
+          $o = @(& desktop/telefon.exe lista); $o
           if ($LASTEXITCODE -or $o[-1] -ne 'koniec') { throw "lista: $o" }
           & desktop/telefon.exe skan brak out/x.txt; if ($LASTEXITCODE -ne 2) { throw 'brak telefonu powinien dać kod 2' }
           $global:LASTEXITCODE = 0

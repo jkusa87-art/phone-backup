@@ -42,6 +42,8 @@
     return { jobs, skipped, size: jobs.reduce((a, j) => a + j.size, 0) };
   }
   const isApple = (d) => /apple|iphone|ipad/i.test((d.maker || '') + ' ' + (d.name || '') + ' ' + (d.model || ''));
+  /* Windows pokazuje tu też pendrive’y i karty pamięci; to nie telefony */
+  const isPhone = (d) => !/wpdbusenum|usbstor|disk&ven/i.test(d.id || '');
   const title = (d) => { const m = (d.model || d.name || '').trim(), k = (d.maker || '').trim(); return safe(m && k && !m.toLowerCase().startsWith(k.toLowerCase()) && !/apple/i.test(k) ? k[0].toUpperCase() + k.slice(1) + ' ' + m : m || k || 'Telefon'); };
-  return { KINDS, kind, safe, parse, summary, plan, isApple, title };
+  return { KINDS, kind, safe, parse, summary, plan, isApple, isPhone, title };
 });
