@@ -15,7 +15,7 @@
 
 **Moves everything from phone to computer (test version).**
 
-The Windows program copies photos, videos, recordings and documents from Android by cable, and photos and videos from iPhone, without USB debugging. Back up and restore SMS, call log, contacts and WhatsApp chats (SMS Backup & Restore compatible format). Save the backup on the phone, in a chosen folder or in your Google account (Drive) and load it on another phone. Android app and a browser tool over USB.
+The Windows program copies photos, videos, recordings and documents from Android by cable, and photos and videos from iPhone, without USB debugging. Back up and restore SMS, call log, contacts and WhatsApp chats (SMS Backup & Restore compatible format). Save the backup on the phone, in a chosen folder or in your Google account (Drive) and load it on another phone. Android app and a browser tool over USB. Saves contacts, messages and voice memos from an iPhone backup.
 
 ## 📥 Download
 

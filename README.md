@@ -15,7 +15,7 @@
 
 **Przeniesie wszystko z telefonu na komputer (wersja testowa).**
 
-Program na Windows kopiuje kablem zdjęcia, filmy, nagrania i dokumenty z Androida, a z iPhone’a zdjęcia i filmy, bez debugowania USB. Kopia i przywracanie SMS-ów, historii połączeń, kontaktów i czatów WhatsApp (format zgodny z SMS Backup & Restore). Kopię zapiszesz na telefonie, w wybranym folderze albo na koncie Google (Dysk) i wczytasz na innym telefonie. Aplikacja na Androida i narzędzie w przeglądarce przez USB.
+Program na Windows kopiuje kablem zdjęcia, filmy, nagrania i dokumenty z Androida, a z iPhone’a zdjęcia i filmy, bez debugowania USB. Kopia i przywracanie SMS-ów, historii połączeń, kontaktów i czatów WhatsApp (format zgodny z SMS Backup & Restore). Kopię zapiszesz na telefonie, w wybranym folderze albo na koncie Google (Dysk) i wczytasz na innym telefonie. Aplikacja na Androida i narzędzie w przeglądarce przez USB. Z kopii iPhone’a zapisuje kontakty, wiadomości i nagrania.
 
 ## 📥 Pobierz
 
