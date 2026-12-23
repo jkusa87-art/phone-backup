@@ -2,6 +2,7 @@
 /* Kopia telefonu by Paker (Windows, Linux). Ekran startowy: szybka kopia bez debugowania (telefon.exe, MTP) oraz pełna kopia Androida (ta sama strona co na pakersoft.com, WebUSB). */
 const { app, BrowserWindow, ipcMain, Menu, shell, dialog, session, protocol, net } = require('electron');
 const path = require('path'), fs = require('fs'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
+const saveDir = require('./paker-folder')('Kopia telefonu', 'Phone Backup', { get: () => { const c = cfg(), old = path.join(app.getPath('downloads'), 'Kopie telefonów'); return c.dir || (fs.existsSync(old) ? old : ''); }, set: (d) => { const c = cfg(); c.dir = d || saveDir.standard(); fs.writeFileSync(cfgFile(), JSON.stringify(c)); } }); // Pobrane/Paker/<nazwa>, do zmiany w ustawieniach
 const { Worker } = require('worker_threads');
 const K = require('./kopia.js'), IP = require('./iphone.js');
 const HELPER = process.env.PAKER_TELEFON || path.join(app.isPackaged ? process.resourcesPath : __dirname, 'telefon.exe');
@@ -11,7 +12,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 Menu.setApplicationMenu(null);
 const cfgFile = () => path.join(app.getPath('userData'), 'kopia.json');
 const cfg = () => { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')); } catch (e) { return {}; } };
-const base = () => { const c = cfg(); return typeof c.dir === 'string' && path.isAbsolute(c.dir) ? c.dir : path.join(app.getPath('downloads'), 'Kopie telefonów'); };
+const base = () => saveDir.current(); // istniejący folder „Kopie telefonów” zostaje, żeby nie kopiować wszystkiego od nowa
 const send = (m) => { if (win && !win.isDestroyed()) win.webContents.send('stan', m); };
 const mine = (e) => win && e.sender === win.webContents && e.senderFrame === win.webContents.mainFrame && e.senderFrame.url.startsWith(ORIGIN + '/start.html');
 

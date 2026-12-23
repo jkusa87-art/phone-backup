@@ -1,9 +1,5 @@
-## phone-backup 1.13.0
+## phone-backup 1.13.1
 
-- Nowość: **kontakty i wiadomości z iPhone'a**. Zrób kopię iPhone'a programem „Urządzenia Apple” albo iTunes, a program zapisze z niej kontakty (.vcf i .csv), SMS-y i iMessage z załącznikami (czytelne strony, jedna na rozmowę), historię połączeń i nagrania głosowe.
-- Kopię zaszyfrowaną otworzysz swoim hasłem. Hasło i dane zostają na Twoim komputerze.
-- Wersja testowa: sprawdzone na sztucznej kopii, jeszcze nie na prawdziwych iPhone'ach. Daj znać, jak działa.
+**Jeden folder na pliki.** Program domyślnie zapisuje w `Pobrane/Paker/Kopia telefonu`. Inny folder wybierzesz w ustawieniach. Pliki zapisane wcześniej zostają tam, gdzie są. Jeśli masz już kopie w folderze „Kopie telefonów”, program nadal ich używa i nie kopiuje wszystkiego od nowa.
 
-- New: **iPhone contacts and messages**. Back up the iPhone with “Apple Devices” or iTunes and the program saves contacts (.vcf and .csv), SMS and iMessage with attachments (readable pages, one per conversation), call history and voice memos.
-- Encrypted backups open with your password. The password and the data stay on your computer.
-- Test version: checked on a synthetic backup, not yet on real iPhones. Let us know how it works.
+**One folder for your files.** The program saves to `Downloads/Paker/Phone Backup` by default. You can choose another folder in the settings. Files saved earlier stay where they are. If you already have backups in the old folder, the program keeps using it.

@@ -58,13 +58,14 @@ class FileSink(private val root: File) : Sink {
     }
 }
 
-/** Zapis do publicznego folderu Pobrane/PhoneBackupByPaker/<folder> - latwo pobrac kablem (ADB) albo z menedzera plikow. */
+/** Zapis do publicznego folderu Pobrane/Paker/Kopia telefonu/<folder> - latwo pobrac kablem (ADB) albo z menedzera plikow. */
 class DownloadSink(private val ctx: Context, private val folder: String) : Sink {
+    companion object { val BASE = "Paker/" + if (android.content.res.Resources.getSystem().configuration.locales[0].language == "pl") "Kopia telefonu" else "Phone Backup" }
     private val cr = ctx.contentResolver
 
     override fun open(dir: String, name: String, overwrite: Boolean): OutputStream {
         if (!safeRelative(dir, true) || !safeSegment(name) || !safeSegment(folder)) throw IOException("Invalid backup path")
-        val rel = "PhoneBackupByPaker/$folder" + if (dir.isEmpty()) "" else "/$dir"
+        val rel = "$BASE/$folder" + if (dir.isEmpty()) "" else "/$dir"
         if (Build.VERSION.SDK_INT >= 29) {
             val v = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, name)

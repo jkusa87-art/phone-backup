@@ -1,6 +1,6 @@
 {
   "name": "phone-backup-by-paker",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "Phone Backup by Paker",
   "main": "main.js",
   "author": "PakerSoft (https://pakersoft.com)",
@@ -10,7 +10,7 @@
   "build": {
     "appId": "com.pakersoft.phonebackup",
     "productName": "Phone Backup by Paker",
-    "files": ["main.js", "preload.js", "kopia.js", "iphone.js", "icon.png", "app/**/*"],
+    "files": ["main.js", "paker-folder.js", "preload.js", "kopia.js", "iphone.js", "icon.png", "app/**/*"],
     "asarUnpack": ["iphone.js", "kopia.js"],
     "win": { "target": "dir", "icon": "installer/icon.ico", "extraResources": [{ "from": "telefon.exe", "to": "telefon.exe" }] },
     "linux": { "target": ["AppImage"], "icon": "icon.png", "category": "Utility", "artifactName": "PhoneBackup-Linux.${ext}" }

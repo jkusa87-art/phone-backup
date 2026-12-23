@@ -229,7 +229,7 @@ class MainActivity : Activity() {
         cbWa = check(tr("Czaty WhatsApp (baza i kopie)", "WhatsApp chats (database and backups)"))
         cbWaMedia = check(tr("+ zdjęcia, filmy i notatki głosowe z WhatsAppa (duże!)", "+ WhatsApp photos, videos and voice notes (big!)"), false)
             .apply { layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(28) } }
-        rbDownloads = radio(tr("Pobrane / PhoneBackupByPaker (łatwo pobrać kablem)", "Downloads / PhoneBackupByPaker (easy to pull over cable)"), destTree == null)
+        rbDownloads = radio(tr("Pobrane / Paker / Kopia telefonu (łatwo pobrać kablem)", "Downloads / Paker / Phone Backup (easy to pull over cable)"), destTree == null)
         rbFolder = radio(tr("Wybrany folder (np. karta SD, chmura)", "Chosen folder (e.g. SD card, cloud)"), destTree != null)
         rbGoogle = radio(tr("Konto Google (Dysk Google) – jeden plik ZIP", "Google account (Google Drive) – one ZIP file"), false)
         val rg = RadioGroup(this).apply { addView(rbDownloads); addView(rbFolder); addView(rbGoogle) }
@@ -322,7 +322,7 @@ class MainActivity : Activity() {
                 "The whole backup becomes one ZIP file. When it is ready you choose Google Drive, the account (the one signed in on this phone or another) and the folder."
             )
             destTree != null -> tr("Wybrany folder: ", "Chosen folder: ") + (destTree?.lastPathSegment ?: "")
-            else -> tr("Folder zapisu: Pobrane/PhoneBackupByPaker/<model>_<data>", "Save folder: Downloads/PhoneBackupByPaker/<model>_<date>")
+            else -> tr("Folder zapisu: Pobrane/Paker/Kopia telefonu/<model>_<data>", "Save folder: Downloads/Paker/Phone Backup/<model>_<date>")
         }
     }
 
@@ -601,7 +601,7 @@ class MainActivity : Activity() {
         if (rbFolder.isChecked && destTree != null) {
             sink = SubSink(TreeSink(this, destTree!!), "PhoneBackupByPaker_$folder"); label = destTree!!.lastPathSegment + "/PhoneBackupByPaker_$folder"
         } else {
-            sink = DownloadSink(this, folder); label = "Download/PhoneBackupByPaker/$folder"
+            sink = DownloadSink(this, folder); label = "Download/" + DownloadSink.BASE + "/$folder"
         }
         permAsked = false
         tvLog.text = ""

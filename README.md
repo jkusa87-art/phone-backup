@@ -94,7 +94,7 @@ Telefony autoryzowane już w [Debloat Pro](https://jkusa87-art.github.io/debloat
 Folder [`android/`](android/) to aplikacja **Phone Backup by Paker** (Kotlin, bez zewnętrznych bibliotek, APK ok. 55 KB) – ta sama, której strona używa do SMS-ów i połączeń, ale działająca też samodzielnie:
 
 - **kontakty** → `contacts.vcf`, **połączenia** → `calls.xml`, **SMS-y** → `sms.xml` (formaty zgodne z „SMS Backup & Restore”), **WhatsApp** → kopia folderów `Databases`, `Backups` (opcjonalnie `Media`),
-- zapis do `Pobrane/PhoneBackupByPaker/<model>_<data>` albo do dowolnego folderu (karta SD, chmura),
+- zapis do `Pobrane/Paker/Kopia telefonu/<model>_<data>` albo do dowolnego folderu (karta SD, chmura),
 - przywracanie z wybranego folderu, bez duplikatów; SMS-y wymagają chwilowego ustawienia aplikacji jako domyślnej do SMS.
 
 Oficjalne wydania APK: [GitHub Releases](https://github.com/jkusa87-art/phone-backup/releases/latest). Do aktualizacji aplikacji wymagany jest dotychczasowy podpis. Plik pomocniczy w katalogu strony może pochodzić ze starszej wersji. Budowanie: `cd android && ./gradlew assembleRelease`.
