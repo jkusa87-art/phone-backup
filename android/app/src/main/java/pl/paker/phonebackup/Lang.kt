@@ -25,6 +25,8 @@ object Lang {
     }
 
     private fun own(vararg s: String) = s[NAMES.indexOfFirst { it.first == code() }]
+    fun appName() = own("Kopia telefonu by Paker", "Phone Backup by Paker", "Handy-Backup by Paker", "Sauvegarde du téléphone by Paker", "Copia del móvil by Paker", "Backup del telefono by Paker", "Backup do celular by Paker", "Telefoonback-up by Paker", "Záloha telefonu by Paker", "Záloha telefónu by Paker", "Резервна копія телефона by Paker", "Резервная копия телефона by Paker", "Telefon Yedekleme by Paker", "手机备份 by Paker")
+    fun tagline() = own("przeniesie wszystko z telefonu na komputer", "moves everything from phone to computer", "überträgt alles vom Handy auf den PC", "transfère tout du téléphone vers l’ordinateur", "pasa todo del móvil al ordenador", "porta tutto dal telefono al computer", "passa tudo do telemóvel para o computador", "zet alles van je telefoon op de computer", "přenese vše z telefonu do počítače", "prenesie všetko z telefónu do počítača", "перенесе все з телефона на комп’ютер", "перенесёт всё с телефона на компьютер", "telefondaki her şeyi bilgisayara taşır", "把手机内容全部传到电脑")
     fun settings() = own("Ustawienia", "Settings", "Einstellungen", "Paramètres", "Ajustes", "Impostazioni", "Definições", "Instellingen", "Nastavení", "Nastavenia", "Налаштування", "Настройки", "Ayarlar", "设置")
     fun close() = own("Zamknij", "Close", "Schließen", "Fermer", "Cerrar", "Chiudi", "Fechar", "Sluiten", "Zavřít", "Zavrieť", "Закрити", "Закрыть", "Kapat", "关闭")
     fun language() = own("Język", "Language", "Sprache", "Langue", "Idioma", "Lingua", "Idioma", "Taal", "Jazyk", "Jazyk", "Мова", "Язык", "Dil", "语言")

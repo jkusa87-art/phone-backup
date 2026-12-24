@@ -172,12 +172,12 @@ class MainActivity : Activity() {
     private fun topBar() = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         setBackgroundColor(Ui.CARD); val slim = PakerAds.sideways(this@MainActivity) // telefon bokiem: cienka belka
-        setPadding(dp(12), dp(if (slim) 3 else 8), dp(12), dp(if (slim) 3 else 8))
-        addView(animatedLogo(), LinearLayout.LayoutParams(dp(if (slim) 30 else 38), dp(if (slim) 30 else 38)).apply { rightMargin = dp(10) })
+        setPadding(dp(12), dp(2), dp(12), dp(2)); minimumHeight = dp(if (slim) 44 else 52)
+        addView(animatedLogo(), LinearLayout.LayoutParams(dp(32), dp(32)).apply { rightMargin = dp(10) })
         addView(LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.VERTICAL
-            addView(text("Phone Backup by Paker", 17f, true).apply { setPadding(0, 0, 0, 0); isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END })
-            addView(muted("v${appVersion()}", 12f).apply { setPadding(0, 0, 0, 0) })
+            addView(text(Lang.appName(), 16f, true).apply { setPadding(0, 0, 0, 0); isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END })
+            addView(muted(Lang.tagline(), 12f).apply { setPadding(0, 0, 0, 0) })
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         addView(ImageView(this@MainActivity).apply {
             setImageBitmap(PakerIcons.gear(dp(36), Ui.INK)); contentDescription = Lang.settings(); isClickable = true; isFocusable = true
