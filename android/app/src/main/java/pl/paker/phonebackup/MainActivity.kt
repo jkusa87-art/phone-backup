@@ -176,7 +176,7 @@ class MainActivity : Activity() {
         addView(animatedLogo(), LinearLayout.LayoutParams(dp(32), dp(32)).apply { rightMargin = dp(10) })
         addView(LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.VERTICAL
-            addView(text(Lang.appName(), 16f, true).apply { setPadding(0, 0, 0, 0); isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END })
+            addView(text(Lang.appName(), 16f, true).apply { this.text = PakerIcons.named(Lang.appName()); setPadding(0, 0, 0, 0); isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END })
             addView(muted(Lang.tagline(), 12f).apply { setPadding(0, 0, 0, 0) })
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         addView(ImageView(this@MainActivity).apply {
