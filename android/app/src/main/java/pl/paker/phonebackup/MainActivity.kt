@@ -171,8 +171,9 @@ class MainActivity : Activity() {
     /** Standardowy pasek Paker: ikona i nazwa po lewej, jedyna ikona ustawień po prawej; nie przewija się z treścią. */
     private fun topBar() = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        setBackgroundColor(Ui.CARD); setPadding(dp(12), dp(8), dp(12), dp(8))
-        addView(animatedLogo(), LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(10) })
+        setBackgroundColor(Ui.CARD); val slim = PakerAds.sideways(this@MainActivity) // telefon bokiem: cienka belka
+        setPadding(dp(12), dp(if (slim) 3 else 8), dp(12), dp(if (slim) 3 else 8))
+        addView(animatedLogo(), LinearLayout.LayoutParams(dp(if (slim) 30 else 38), dp(if (slim) 30 else 38)).apply { rightMargin = dp(10) })
         addView(LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.VERTICAL
             addView(text("Phone Backup by Paker", 17f, true).apply { setPadding(0, 0, 0, 0); isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END })
@@ -222,6 +223,12 @@ class MainActivity : Activity() {
             "Back up and restore contacts, calls, SMS and WhatsApp chats. Data stays on the phone, in the place you choose or in your Google account."), 13f)
             .apply { setPadding(dp(2), dp(4), dp(2), 0) })
 
+        // telefon trzymany bokiem: po lewej kopia, po prawej przywracanie
+        val side = PakerAds.sideways(this)
+        val columns = LinearLayout(this).apply { orientation = if (side) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL }
+        root.addView(columns)
+        fun column(v: View) = columns.addView(v.apply { if (side) layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { topMargin = dp(8); if (columns.childCount > 0) leftMargin = dp(10) } })
+
         // ---- kopia
         cbContacts = check(tr("Kontakty (.vcf)", "Contacts (.vcf)"))
         cbCalls = check(tr("Historia połączeń", "Call log"))
@@ -241,7 +248,7 @@ class MainActivity : Activity() {
         updateDest()
         if (intent?.getStringExtra("auto") == null && savedInstanceState == null) ui { consentFlow() }
 
-        root.addView(card(Ui.LINE,
+        column(card(Ui.LINE,
             section(tr("Zrób kopię", "Back up")),
             cbContacts, cbCalls, cbSms, cbWa, cbWaMedia,
             muted(tr(
@@ -265,7 +272,7 @@ class MainActivity : Activity() {
         cbRWa = check(tr("Czaty WhatsApp", "WhatsApp chats")).apply { isEnabled = false }
         btnRestore = button(tr("Przywróć zaznaczone", "Restore selected"), true) { onRestoreClick() }.apply { isEnabled = false }
         btnDefaultBack = button(tr("Przywróć poprzednią aplikację SMS", "Switch back to the previous SMS app")) { giveBackSms() }.apply { visibility = View.GONE }
-        root.addView(card(Ui.LINE,
+        column(card(Ui.LINE,
             section(tr("Przywróć", "Restore")),
             muted(tr(
                 "Kopię wskaż z folderu na telefonie albo wczytaj z Dysku Google – na innym telefonie zaloguj to samo konto Google.",
@@ -292,11 +299,14 @@ class MainActivity : Activity() {
             addView(topBar())
             addView(View(this@MainActivity).apply { setBackgroundColor(Ui.LINE) }, LinearLayout.LayoutParams(-1, dp(1)))
             addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-            addView(PakerAds.view(this@MainActivity, "phone-backup"))
+            val ads = PakerAds.view(this@MainActivity, "phone-backup")
+            addView(ads)
+            clipToPadding = false
             setOnApplyWindowInsetsListener { v, insets ->
                 if (Build.VERSION.SDK_INT >= 30) {
                     val i = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
                     v.setPadding(i.left, i.top, i.right, i.bottom)
+                    PakerAds.edge(ads, i.left, i.right)
                 } else {
                     @Suppress("DEPRECATION")
                     v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
