@@ -43,6 +43,9 @@ class Opts(
 )
 
 class MainActivity : Activity() {
+    /** Pilot telewizora i klawiatura: strzałki chodzą po przyciskach. */
+    override fun dispatchKeyEvent(e: android.view.KeyEvent) = PakerPilot.key(this, e) || super.dispatchKeyEvent(e)
+
     companion object {
         const val RC_DEST = 1
         const val RC_RESTORE = 2
@@ -315,6 +318,7 @@ class MainActivity : Activity() {
             }
         }
         setContentView(frame)
+        PakerPilot.attach(window)
         handleAuto(intent)
     }
 
