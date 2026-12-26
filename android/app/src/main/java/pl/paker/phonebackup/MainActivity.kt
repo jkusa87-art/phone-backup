@@ -174,7 +174,7 @@ class MainActivity : Activity() {
     /** Standardowy pasek Paker: ikona i nazwa po lewej, jedyna ikona ustawień po prawej; nie przewija się z treścią. */
     private fun topBar() = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        setBackgroundColor(Ui.CARD); val slim = PakerAds.sideways(this@MainActivity) // telefon bokiem: cienka belka
+        setBackgroundColor(Ui.CARD); val slim = resources.configuration.screenHeightDp < 480 // telefon bokiem: cienka belka
         setPadding(dp(12), dp(2), dp(12), dp(2)); minimumHeight = dp(if (slim) 44 else 52)
         addView(animatedLogo(), LinearLayout.LayoutParams(dp(32), dp(32)).apply { rightMargin = dp(10) })
         addView(LinearLayout(this@MainActivity).apply {
