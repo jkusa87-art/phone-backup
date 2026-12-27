@@ -174,8 +174,8 @@ class MainActivity : Activity() {
     /** Standardowy pasek Paker: ikona i nazwa po lewej, jedyna ikona ustawień po prawej; nie przewija się z treścią. */
     private fun topBar() = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        setBackgroundColor(Ui.CARD); val slim = PakerAds.sideways(this@MainActivity) // telefon bokiem: cienka belka
-        setPadding(dp(12), dp(2), dp(12), dp(2)); minimumHeight = dp(if (slim) 44 else 52)
+        setBackgroundColor(Ui.CARD); val slim = PakerAds.sideways(this@MainActivity); val edge = dp(if (PakerAds.wide(this@MainActivity)) 28 else 12) // telefon bokiem: cienka belka; telewizory obcinają krawędzie
+        setPadding(edge, dp(2), edge, dp(2)); minimumHeight = dp(if (slim) 44 else 52)
         addView(animatedLogo(), LinearLayout.LayoutParams(dp(32), dp(32)).apply { rightMargin = dp(10) })
         addView(LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.VERTICAL
@@ -226,8 +226,10 @@ class MainActivity : Activity() {
             "Back up and restore contacts, calls, SMS and WhatsApp chats. Data stays on the phone, in the place you choose or in your Google account."), 13f)
             .apply { setPadding(dp(2), dp(4), dp(2), 0) })
 
-        // telefon trzymany bokiem: po lewej kopia, po prawej przywracanie
-        val side = PakerAds.sideways(this)
+        // telefon trzymany bokiem: po lewej kopia, po prawej przywracanie; telewizor: co zapisać, gdzie zapisać i przywracanie
+        val wide = PakerAds.wide(this)
+        val side = wide || PakerAds.sideways(this)
+        if (wide) root.setPadding(dp(24), dp(4), dp(24), dp(16))
         val columns = LinearLayout(this).apply { orientation = if (side) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL }
         root.addView(columns)
         fun column(v: View) = columns.addView(v.apply { if (side) layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { topMargin = dp(8); if (columns.childCount > 0) leftMargin = dp(10) } })
@@ -251,21 +253,24 @@ class MainActivity : Activity() {
         updateDest()
         if (intent?.getStringExtra("auto") == null && savedInstanceState == null) ui { consentFlow() }
 
-        column(card(Ui.LINE,
+        val what = arrayOf<View>(
             section(tr("Zrób kopię", "Back up")),
             cbContacts, cbCalls, cbSms, cbWa, cbWaMedia,
             muted(tr(
                 "WhatsApp: przed kopią otwórz WhatsApp → Ustawienia → Czaty → Kopia zapasowa czatów → Utwórz kopię (lokalną).",
-                "WhatsApp: before the backup open WhatsApp → Settings → Chats → Chat backup → Back up (local).")),
-            text(tr("Gdzie zapisać", "Where to save"), 15f, true).apply { setPadding(0, dp(12), 0, 0) },
+                "WhatsApp: before the backup open WhatsApp → Settings → Chats → Chat backup → Back up (local)."))
+        )
+        val where = arrayOf<View>(
+            if (wide) section(tr("Gdzie zapisać", "Where to save")) else text(tr("Gdzie zapisać", "Where to save"), 15f, true).apply { setPadding(0, dp(12), 0, 0) },
             rg, tvDest,
-            button(tr("Wybierz folder zapisu…", "Choose save folder…")) { startActivityForResult(treeIntent(null), RC_DEST) },
+            button(tr("Wybierz folder zapisu…", "Choose save folder…")) { pickTree(null, RC_DEST) },
             btnBackup, tvStatus
-        ))
+        )
+        if (wide) { column(card(Ui.LINE, *what)); column(card(Ui.LINE, *where)) } else column(card(Ui.LINE, *what, *where))
 
         // ---- przywracanie
         btnPickRestore = button(tr("Wybierz folder z kopią…", "Choose the backup folder…")) {
-            startActivityForResult(treeIntent(null), RC_RESTORE)
+            pickTree(null, RC_RESTORE)
         }
         btnGoogleRestore = button(tr("Wczytaj kopię z konta Google…", "Load backup from Google account…")) { pickGoogleZip() }
         tvRestoreInfo = muted("")
@@ -302,7 +307,7 @@ class MainActivity : Activity() {
             addView(topBar())
             addView(View(this@MainActivity).apply { setBackgroundColor(Ui.LINE) }, LinearLayout.LayoutParams(-1, dp(1)))
             addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-            val ads = PakerAds.view(this@MainActivity, "phone-backup")
+            val ads = PakerAds.view(this@MainActivity, "phone-backup").apply { if (wide) setPadding(dp(16), 0, dp(20), dp(6)) }
             addView(ads)
             clipToPadding = false
             setOnApplyWindowInsetsListener { v, insets ->
@@ -318,7 +323,9 @@ class MainActivity : Activity() {
             }
         }
         setContentView(frame)
+        if (wide && Build.VERSION.SDK_INT >= 26) cbContacts.isFocusedByDefault = true // pilot zaczyna od pierwszej kolumny, a nie od koła zębatego
         PakerPilot.attach(window)
+        if (wide) frame.post { if (!frame.isInTouchMode) cbContacts.requestFocus() }
         handleAuto(intent)
     }
 
@@ -407,7 +414,7 @@ class MainActivity : Activity() {
         if (needWa) {
             prefs.edit().putBoolean("waAsked", true).apply()
             pending = { smsCheck() }
-            startActivityForResult(treeIntent(waInitial()), RC_WA_SRC)
+            pickTree(waInitial(), RC_WA_SRC)
         } else smsCheck()
     }
 
@@ -438,6 +445,17 @@ class MainActivity : Activity() {
         )
         if (initial != null && Build.VERSION.SDK_INT >= 26) i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, initial)
         return i
+    }
+
+    /** Telewizory często nie mają systemowego okna wyboru folderu. Bez tej osłony program by się wtedy wyłączył. */
+    private fun pickTree(initial: Uri?, code: Int) {
+        try { startActivityForResult(treeIntent(initial), code) } catch (_: android.content.ActivityNotFoundException) {
+            pending = null
+            if (code == RC_DEST && destTree == null) rbDownloads.isChecked = true
+            if (code == RC_WA_DST) cbRWa.isChecked = false
+            val s = tr("To urządzenie nie ma okna wyboru folderu.", "This device has no folder picker.")
+            Toast.makeText(this, s, Toast.LENGTH_LONG).show(); log(s)
+        }
     }
 
     private fun waInitial() = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Android/media/com.whatsapp")
@@ -578,7 +596,7 @@ class MainActivity : Activity() {
         if (rbDownloads.isChecked && Build.VERSION.SDK_INT <= 28) perms.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         if (!ensurePerms(perms) { onBackupClick() }) return
 
-        if (rbFolder.isChecked && destTree == null) { pending = { onBackupClick() }; startActivityForResult(treeIntent(null), RC_DEST); return }
+        if (rbFolder.isChecked && destTree == null) { pending = { onBackupClick() }; pickTree(null, RC_DEST); return }
 
         var wa: Pair<String, Source>? = null
         if (o.wa) {
@@ -592,7 +610,7 @@ class MainActivity : Activity() {
                             "Android nie pozwala czytać folderów innych aplikacji bez Twojej zgody. Na następnym ekranie wejdź w Android → media → com.whatsapp i stuknij „Użyj tego folderu”, potem „Zezwalaj”.",
                             "Android does not let apps read other apps' folders without your consent. On the next screen go to Android → media → com.whatsapp, tap “Use this folder”, then “Allow”."
                         )
-                    ) { startActivityForResult(treeIntent(waInitial()), RC_WA_SRC) }
+                    ) { pickTree(waInitial(), RC_WA_SRC) }
                     return
                 }
                 log(tr("Nie znaleziono folderu WhatsAppa – pomijam.", "WhatsApp folder not found – skipping."))
@@ -746,7 +764,7 @@ class MainActivity : Activity() {
                     "Najpierw zainstaluj WhatsAppa i otwórz go tylko do ekranu z numerem telefonu – NIE weryfikuj numeru. Potem wróć tu i wskaż Android → media → com.whatsapp („Użyj tego folderu”, „Zezwalaj”). Po przywróceniu otwórz WhatsAppa, zweryfikuj ten sam numer i wybierz „Przywróć”.",
                     "First install WhatsApp and open it only up to the phone number screen – do NOT verify the number. Then come back and choose Android → media → com.whatsapp (“Use this folder”, “Allow”). After restoring open WhatsApp, verify the same number and choose “Restore”."
                 )
-            ) { startActivityForResult(treeIntent(waInitial()), RC_WA_DST) }
+            ) { pickTree(waInitial(), RC_WA_DST) }
             return
         }
         permAsked = false
