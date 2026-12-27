@@ -192,7 +192,7 @@ class MainActivity : Activity() {
         if (busy) return // zmiana trybu odtwarza okno, a kopia właśnie trwa
         val modes = listOf("auto", "light", "dark")
         PakerSettings(this, Ui.dark).show(Lang.settings(), Lang.close(), Lang.themes(), modes.indexOf(prefs.getString("theme", "auto")).coerceAtLeast(0), Lang.language(), Lang.system(), Lang.NAMES, prefs.getString("lang", null),
-            listOf<Pair<String, () -> Unit>>(Lang.site() to { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://pakersoft.com/?app=phone-backup"))) } catch (_: Throwable) { } }),
+            listOf<Pair<String, () -> Unit>>(PakerSettings.guide(this, "phone-backup", Lang.code(), Ui.dark), Lang.site() to { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://pakersoft.com/?app=phone-backup"))) } catch (_: Throwable) { } }),
             onTheme = { prefs.edit().putString("theme", modes[it]).apply(); recreate() },
             onLanguage = { prefs.edit().apply { if (it == null) remove("lang") else putString("lang", it) }.apply(); recreate() })
     }
