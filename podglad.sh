@@ -7,10 +7,10 @@ run() { adb shell am force-stop $P; adb shell wm size $1; adb shell wm density $
 adb logcat -c; adb shell settings put system accelerometer_rotation 0
 adb root; sleep 3
 for d in com.google.android.documentsui com.android.documentsui; do adb shell pm disable-user --user 0 $d; done
-run 1920x1080 320; key 4; key 20 22 20 20; shot 1przed
+run 1920x1080 320; key 4; key 20 22 20 20 20; shot 1przed
 key 23; shot 2bez-okna
-key 20; shot 3dalej
-key 22; shot 4przywroc
+sleep 4; shot 3dalej
+key 22 19; shot 4przywroc
 key 23; shot 5bez-okna2
 adb shell pidof $P > out/pid.txt
 adb logcat -d -s AndroidRuntime:E | tail -40 | tee out/log.txt
