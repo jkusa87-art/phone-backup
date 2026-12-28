@@ -169,7 +169,7 @@ header h1{font-size:clamp(21px,2.4vw,28px);line-height:1.15}header h1 .by{font-s
 <div class="intro"><div class="wrap">
   <div><p class="sub" data-t="sub">Kopia zapasowa telefonu z Androidem przez debugowanie USB (ADB)</p>
   <p data-t="tag">Zdjęcia, filmy, pliki, kontakty, aplikacje i WhatsApp – prosto na dysk komputera, kablem, bez chmury i bez instalowania programów. Przywracanie na ten sam albo nowy telefon.</p></div>
-  <div class="hr"><a class="btn sm" id="bStart" href="start.html" hidden style="text-decoration:none;display:inline-flex;align-items:center" data-t="toStart">← Ekran startowy</a><span class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="true">PL</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="de" aria-pressed="false">DE</button></span>
+  <div class="hr"><a class="btn sm" id="bStart" href="start.html" hidden style="text-decoration:none;display:inline-flex;align-items:center" data-t="toStart">← Ekran startowy</a><span class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="true">PL</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="de" aria-pressed="false">DE</button><button data-lang="cs" aria-pressed="false">CS</button><button data-lang="sk" aria-pressed="false">SK</button></span>
   <span class="chip" id="chip"><i></i><span id="chipTxt"></span></span></div>
 </div></div>
 <nav class="steps"><div class="wrap">
@@ -315,10 +315,10 @@ header h1{font-size:clamp(21px,2.4vw,28px);line-height:1.15}header h1 .by{font-s
 <footer><div class="wrap"><span data-t="foot">Phone Backup by Paker. Darmowy – wszystko dzieje się między przeglądarką a telefonem. Klucz ADB jest zapisany w tej przeglądarce (wspólny z Debloat Pro).</span> © 2026 PakerSoft (pakersoft.com) · <span data-t="lic">Licencja</span> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/jkusa87-art/phone-backup" data-t="src">Kod źródłowy</a> · <a id="fb" data-t="fb" href="https://pakersoft.com/feedback/index.html#app=phone-backup&version=1.10.8&platform=Web&lang=pl" target="_blank" rel="noopener">Prześlij uwagi</a> · <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" data-t="howtoF">Instrukcja dla początkujących</a> · <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro for Android by Paker</a></div></footer>
 
 <script>
-let lang='pl';try{lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('paker.backup.lang')||(['pl','de'].find(c=>(navigator.language||'').toLowerCase().startsWith(c))||'en')}catch(e){}
-if(!['pl','en','de'].includes(lang))lang='en';
+let lang='pl';try{lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('paker.backup.lang')||(['pl','de','cs','sk'].find(c=>(navigator.language||'').toLowerCase().startsWith(c))||'en')}catch(e){}
+if(!['pl','en','de','cs','sk'].includes(lang))lang='en';
 /* Kolejne języki: jezyki/<kod>.js, słownik angielski → język. Przycisk języka dodajemy dopiero przy komplecie tekstów. */
-const LANGS=['pl','en','de'],LDICT={};window.PakerJezyk=(c,d)=>{LDICT[c]=d};
+const LANGS=['pl','en','de','cs','sk'],LDICT={};window.PakerJezyk=(c,d)=>{LDICT[c]=d};
 const LX=en=>{const d=LDICT[lang];if(lang==='en'||!d||en==null)return en;if(d[en]!=null)return d[en];
   const n=String(en).match(/\d+/g),v=n&&d[String(en).replace(/\d+/g,'#')];if(v){let i=0;return v.replace(/#/g,()=>n[i++])}return en};
 const LOC=()=>({pl:'pl-PL',en:'en-GB'})[lang]||lang;
