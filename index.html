@@ -169,7 +169,7 @@ header h1{font-size:clamp(21px,2.4vw,28px);line-height:1.15}header h1 .by{font-s
 <div class="intro"><div class="wrap">
   <div><p class="sub" data-t="sub">Kopia zapasowa telefonu z Androidem przez debugowanie USB (ADB)</p>
   <p data-t="tag">Zdjęcia, filmy, pliki, kontakty, aplikacje i WhatsApp – prosto na dysk komputera, kablem, bez chmury i bez instalowania programów. Przywracanie na ten sam albo nowy telefon.</p></div>
-  <div class="hr"><a class="btn sm" id="bStart" href="start.html" hidden style="text-decoration:none;display:inline-flex;align-items:center" data-t="toStart">← Ekran startowy</a><span class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="true">PL</button><button data-lang="en" aria-pressed="false">EN</button></span>
+  <div class="hr"><a class="btn sm" id="bStart" href="start.html" hidden style="text-decoration:none;display:inline-flex;align-items:center" data-t="toStart">← Ekran startowy</a><span class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" aria-pressed="true">PL</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="de" aria-pressed="false">DE</button></span>
   <span class="chip" id="chip"><i></i><span id="chipTxt"></span></span></div>
 </div></div>
 <nav class="steps"><div class="wrap">
@@ -315,14 +315,21 @@ header h1{font-size:clamp(21px,2.4vw,28px);line-height:1.15}header h1 .by{font-s
 <footer><div class="wrap"><span data-t="foot">Phone Backup by Paker. Darmowy – wszystko dzieje się między przeglądarką a telefonem. Klucz ADB jest zapisany w tej przeglądarce (wspólny z Debloat Pro).</span> © 2026 PakerSoft (pakersoft.com) · <span data-t="lic">Licencja</span> <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/jkusa87-art/phone-backup" data-t="src">Kod źródłowy</a> · <a id="fb" data-t="fb" href="https://pakersoft.com/feedback/index.html#app=phone-backup&version=1.10.8&platform=Web&lang=pl" target="_blank" rel="noopener">Prześlij uwagi</a> · <a href="https://github.com/jkusa87-art/phone-backup/blob/main/INSTRUKCJA.md" data-t="howtoF">Instrukcja dla początkujących</a> · <a href="https://jkusa87-art.github.io/debloat-pro/">Debloat Pro for Android by Paker</a></div></footer>
 
 <script>
-let lang='pl';try{lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('paker.backup.lang')||((navigator.language||'').toLowerCase().startsWith('pl')?'pl':'en')}catch(e){}
-const tr=(pl,en)=>lang==='en'?en:pl;
+let lang='pl';try{lang=(new URLSearchParams(location.search).get('lang'))||localStorage.getItem('paker.backup.lang')||(['pl','de'].find(c=>(navigator.language||'').toLowerCase().startsWith(c))||'en')}catch(e){}
+if(!['pl','en','de'].includes(lang))lang='en';
+/* Kolejne języki: jezyki/<kod>.js, słownik angielski → język. Przycisk języka dodajemy dopiero przy komplecie tekstów. */
+const LANGS=['pl','en','de'],LDICT={};window.PakerJezyk=(c,d)=>{LDICT[c]=d};
+const LX=en=>{const d=LDICT[lang];if(lang==='en'||!d||en==null)return en;if(d[en]!=null)return d[en];
+  const n=String(en).match(/\d+/g),v=n&&d[String(en).replace(/\d+/g,'#')];if(v){let i=0;return v.replace(/#/g,()=>n[i++])}return en};
+const LOC=()=>({pl:'pl-PL',en:'en-GB'})[lang]||lang;
+function loadLang(done){if(lang==='pl'||lang==='en'||LDICT[lang])return done();const s=document.createElement('script');s.src='jezyki/'+lang+'.js';s.onload=done;s.onerror=done;document.head.appendChild(s)}
+const tr=(pl,en)=>lang==='pl'?pl:LX(en);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fmtB=n=>{if(!(n>0))return '0 B';const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return (i?n.toFixed(n<10?2:1):n).toString().replace('.',lang==='en'?'.':',')+' '+u[i]};
-const fmtN=n=>Number(n).toLocaleString(lang==='en'?'en-GB':'pl-PL');
-const fmtD=s=>s?new Date(s*1000).toLocaleString(lang==='en'?'en-GB':'pl-PL',{dateStyle:'medium',timeStyle:'short'}):'—';
+const fmtN=n=>Number(n).toLocaleString(LOC());
+const fmtD=s=>s?new Date(s*1000).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'}):'—';
 const fmtT=s=>{s=Math.round(s);if(s<60)return s+' s';const m=Math.floor(s/60);if(m<60)return m+' min';return Math.floor(m/60)+' h '+(m%60)+' min'};
 
 /* ===== EN dla stałych tekstów (PL jest w HTML) ===== */
@@ -383,13 +390,13 @@ const PLP={};document.querySelectorAll('[data-tp]').forEach(e=>PLP[e.dataset.tp]
 const ENP={aFilter:'Search…'};
 function applyLang(){
   document.documentElement.lang=lang;
-  $('fb').href='https://pakersoft.com/feedback/index.html#app=phone-backup&version=1.10.8&platform=Web&lang='+(lang==='en'?'en':'pl');
-  document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;const v=lang==='en'?EN[k]:PL[k];if(v!=null)e.innerHTML=v});
-  document.querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=lang==='en'?ENP[e.dataset.tp]:PLP[e.dataset.tp]});
+  $('fb').href='https://pakersoft.com/feedback/index.html#app=phone-backup&version=1.10.8&platform=Web&lang='+lang;
+  document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;const v=lang==='pl'?PL[k]:LX(EN[k]);if(v!=null)e.innerHTML=v});
+  document.querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=lang==='pl'?PLP[e.dataset.tp]:LX(ENP[e.dataset.tp])});
   document.querySelectorAll('.lang button[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   setConn();renderSpec();renderScan();renderRestore();renderDest();
 }
-document.querySelectorAll('.lang button[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('paker.backup.lang',lang)}catch(e){}applyLang()});
+document.querySelectorAll('.lang button[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('paker.backup.lang',lang)}catch(e){}loadLang(applyLang)});
 
 const logLines=[];
 function log(t){logLines.push(t);$('log').textContent=logLines.join('\n');$('log').scrollTop=1e9}
@@ -828,7 +835,7 @@ function renderDest(){
   $('destHint').innerHTML=bk.base?tr('Folder zapamiętany – kolejne kopie trafią tu automatycznie. Chrome może raz zapytać o zgodę na edycję plików – wybierz <b>Zezwalaj przy każdej wizycie</b>.','Folder remembered – next backups go here automatically. Chrome may ask once for permission to edit files – choose <b>Allow on every visit</b>.')
     :tr('Domyślnie: <b>Pobrane → Kopie telefonów</b>. Przy pierwszej kopii otworzy się okno w Pobranych – kliknij <b>Nowy folder</b>, nazwij go „Kopie telefonów”, wejdź do niego i kliknij <b>Wybierz folder</b>. Strona go zapamięta (Chrome nie pozwala zapisywać prosto do Pobranych). Może być też inny folder, np. na dysku D:.','Default: <b>Downloads → Phone backups</b>. On the first backup a window opens in Downloads – click <b>New folder</b>, name it “Phone backups”, open it and click <b>Select folder</b>. The page remembers it (Chrome does not allow saving straight into Downloads). Any other folder works too, e.g. on drive D:.');
   $('contBox').hidden=!bk.prev;
-  if(bk.prev)$('contTxt').innerHTML=tr('Dograj do poprzedniej kopii tego telefonu ','Add to the previous backup of this phone ')+'(<b>'+esc(bk.prev.n)+'</b>, '+esc(new Date(bk.prev.m.updated).toLocaleString(lang==='en'?'en-GB':'pl-PL'))+')'+tr(' – kopiowane będą tylko nowe pliki. Odznacz, żeby zrobić nową kopię z dzisiejszą datą.',' – only new files are copied. Untick to make a new backup with today’s date.');
+  if(bk.prev)$('contTxt').innerHTML=tr('Dograj do poprzedniej kopii tego telefonu ','Add to the previous backup of this phone ')+'(<b>'+esc(bk.prev.n)+'</b>, '+esc(new Date(bk.prev.m.updated).toLocaleString(LOC()))+')'+tr(' – kopiowane będą tylko nowe pliki. Odznacz, żeby zrobić nową kopię z dzisiejszą datą.',' – only new files are copied. Untick to make a new backup with today’s date.');
 }
 $('oCont').onchange=renderDest;
 async function pickDest(){
@@ -1047,7 +1054,7 @@ function fileGroup(devPath){const rel=devPath.slice(SD.length+1);const k=FOLDERS
 function renderRestore(){
   if(!rs.meta){if(!$('rsBox').hidden)$('rsBox').hidden=true;return}
   const m=rs.meta,d=m.device||{};
-  $('srcTxt').innerHTML=tr('Kopia: ','Backup: ')+'<b>'+esc(rs.name)+'</b> · '+esc((d.brand||'')+' '+(d.model||''))+', Android '+esc(d.android||'?')+' · '+tr('z dnia ','from ')+esc(m.updated?new Date(m.updated).toLocaleString(lang==='en'?'en-GB':'pl-PL'):'?')+
+  $('srcTxt').innerHTML=tr('Kopia: ','Backup: ')+'<b>'+esc(rs.name)+'</b> · '+esc((d.brand||'')+' '+(d.model||''))+', Android '+esc(d.android||'?')+' · '+tr('z dnia ','from ')+esc(m.updated?new Date(m.updated).toLocaleString(LOC()):'?')+
     (adb&&d.serial&&dev.serial===d.serial?'<br><span class="wrn">'+tr('Podłączony jest ten sam telefon, z którego zrobiono kopię.','The connected phone is the same one the backup was made from.')+'</span>':'');
   /* pliki */
   const groups=new Map();for(const x of m.files||[]){const g=fileGroup(x[0]);const o=groups.get(g)||{n:0,s:0};o.n++;o.s+=x[2];groups.set(g,o)}
@@ -1171,7 +1178,7 @@ $('bBack').onclick=async()=>{
 $('bConn').onclick=connect;$('bDisc').onclick=disconnect;
 {const ph=$('phTap'),go=()=>{if(busy)return;if(adb)disconnect();else connect()};ph.onclick=go;ph.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
 if(!navigator.usb||!window.showDirectoryPicker){$('noApi').hidden=false;$('noApi').innerHTML=tr('Ta przeglądarka nie obsługuje WebUSB albo zapisu do folderów na dysku. Otwórz stronę w <b>Chrome</b>, <b>Edge</b> lub <b>Operze</b> na komputerze (Windows, macOS, Linux, ChromeOS).','This browser does not support WebUSB or saving to folders on disk. Open the page in <b>Chrome</b>, <b>Edge</b> or <b>Opera</b> on a computer (Windows, macOS, Linux, ChromeOS).')}
-applyLang();
+loadLang(applyLang);
 /* program na komputer: powrót do wyboru rodzaju kopii */
 if(window.pakerTelefon){$('bStart').hidden=false;$('bStart').onclick=e=>{if(busy&&!confirm(tr('Kopia trwa – przerwać i wrócić?','A backup is running – stop and go back?')))e.preventDefault()}}else $('bStart').remove();
 </script>
