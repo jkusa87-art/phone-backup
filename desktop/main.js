@@ -1,6 +1,7 @@
 'use strict';
 /* Kopia telefonu by Paker (Windows, Linux). Ekran startowy: szybka kopia bez debugowania (telefon.exe, MTP) oraz pełna kopia Androida (ta sama strona co na pakersoft.com, WebUSB). */
 const { app, BrowserWindow, ipcMain, Menu, shell, dialog, session, protocol, net } = require('electron');
+require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const path = require('path'), fs = require('fs'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
 const saveDir = require('./paker-folder')('Kopia telefonu', 'Phone Backup', { get: () => { const c = cfg(), old = path.join(app.getPath('downloads'), 'Kopie telefonów'); return c.dir || (fs.existsSync(old) ? old : ''); }, set: (d) => { const c = cfg(); c.dir = d || saveDir.standard(); fs.writeFileSync(cfgFile(), JSON.stringify(c)); } }); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
 const { Worker } = require('worker_threads');
