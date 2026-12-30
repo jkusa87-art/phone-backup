@@ -1,5 +1,5 @@
-## phone-backup 1.13.10
+## phone-backup 1.13.11
 
-Na komputerze prawy przycisk myszy w polach tekstowych otwiera menu „Wytnij, Kopiuj, Wklej, Zaznacz wszystko”, więc tekst można wkleić myszą.
+Nowa ikona i animacja programu na Windows, Androidzie, w instalatorze i w przeglądarce. Działanie programu bez zmian.
 
-On computers, right-clicking a text field opens a “Cut, Copy, Paste, Select all” menu, so text can be pasted with the mouse.
+New app icon and animation on Windows, Android, in the installer and in the browser. The app works as before.

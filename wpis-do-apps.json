@@ -52,7 +52,7 @@
   },
   "repo": "jkusa87-art/phone-backup",
   "web": "https://jkusa87-art.github.io/phone-backup/",
-  "icon": "https://jkusa87-art.github.io/img/phone-backup.png",
+  "icon": "https://pakersoft.com/img/phone-backup-original-f01.png",
   "category": "narzedzia",
   "android": {
     "package": "pl.paker.phonebackup",
@@ -74,6 +74,6 @@
     "tr": "Android · tarayıcı",
     "zh": "Android · 网页版"
   },
-  "anim": "https://jkusa87-art.github.io/img/phone-backup-anim.webp?v=2",
+  "anim": "https://pakersoft.com/img/phone-backup-original-anim.webp",
   "section": "bezpieczenstwo"
 }
