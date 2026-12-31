@@ -1,5 +1,5 @@
-## phone-backup 1.13.11
+## phone-backup 1.13.12
 
-Nowa ikona i animacja programu na Windows, Androidzie, w instalatorze i w przeglądarce. Działanie programu bez zmian.
+Aktualizacja przy otwartym programie: program na Windows sam się zamyka i otwiera ponownie. W czasie kopii i przywracania telefonu odmawia, więc kopia nie zostanie przerwana. Na Androidzie bez zmian.
 
-New app icon and animation on Windows, Android, in the installer and in the browser. The app works as before.
+Updating while the program is open: the Windows program closes by itself and opens again. While backing up or restoring a phone it refuses, so the copy is not interrupted. No changes on Android.

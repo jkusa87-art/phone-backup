@@ -2,6 +2,7 @@
 /* Kopia telefonu by Paker (Windows, Linux). Ekran startowy: szybka kopia bez debugowania (telefon.exe, MTP) oraz pełna kopia Androida (ta sama strona co na pakersoft.com, WebUSB). */
 const { app, BrowserWindow, ipcMain, Menu, shell, dialog, session, protocol, net } = require('electron');
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
+const idle = require('./zajete.js'); // przed pierwszym ipcMain.handle
 const path = require('path'), fs = require('fs'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
 const saveDir = require('./paker-folder')('Kopia telefonu', 'Phone Backup', { get: () => { const c = cfg(), old = path.join(app.getPath('downloads'), 'Kopie telefonów'); return c.dir || (fs.existsSync(old) ? old : ''); }, set: (d) => { const c = cfg(); c.dir = d || saveDir.standard(); fs.writeFileSync(cfgFile(), JSON.stringify(c)); } }); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
 const { Worker } = require('worker_threads');
@@ -56,6 +57,10 @@ else {
       cb(l[r.response] ? l[r.response].deviceId : undefined);
     });
     createWindow();
+    // pełna kopia (USB) działa w samej stronie, więc o nią pytamy okno; wpisanego hasła do kopii iPhone’a nie zapisujemy
+    const script = "(typeof busy !== 'undefined' && busy) || (typeof scanning !== 'undefined' && scanning) || [...document.querySelectorAll('input[type=password]')].some((i) => i.value) ? false : {}";
+    const work = require('./praca.js')({ app, window: () => win, idle, may: () => !job, script }); work.restore(); // aktualizacja otwartego programu
+    require('./wznowienie.js')(app, work.save);
   });
   app.on('window-all-closed', () => app.quit());
 
