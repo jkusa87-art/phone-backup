@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:colorPrimary">#E8751A</item>
-        <item name="android:colorAccent">#E8751A</item>
-        <item name="android:windowBackground">#F3F5F9</item>
+        <item name="android:colorPrimary">#F97316</item>
+        <item name="android:colorAccent">#F97316</item>
+        <item name="android:windowBackground">#F6F7FA</item>
         <item name="android:statusBarColor">#FFFFFF</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
     <style name="AppThemeDark" parent="android:Theme.Material.NoActionBar">
-        <item name="android:colorPrimary">#E8751A</item>
-        <item name="android:colorAccent">#E8751A</item>
-        <item name="android:windowBackground">#0D1526</item>
-        <item name="android:statusBarColor">#13203A</item>
+        <item name="android:colorPrimary">#F97316</item>
+        <item name="android:colorAccent">#F97316</item>
+        <item name="android:windowBackground">#0B101B</item>
+        <item name="android:statusBarColor">#141B2A</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

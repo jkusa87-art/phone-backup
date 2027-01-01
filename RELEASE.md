@@ -1,5 +1,5 @@
-## phone-backup 1.13.12
+## phone-backup 1.13.13
 
-Aktualizacja przy otwartym programie: program na Windows sam się zamyka i otwiera ponownie. W czasie kopii i przywracania telefonu odmawia, więc kopia nie zostanie przerwana. Na Androidzie bez zmian.
+Program ma teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher: wspólne tło, karty i pomarańczowe wyróżnienie, w jasnym i ciemnym wyglądzie. Napisy są czytelniejsze.
 
-Updating while the program is open: the Windows program closes by itself and opens again. While backing up or restoring a phone it refuses, so the copy is not interrupted. No changes on Android.
+The program now uses the same colours as PakerSoft.com, Paker Manager and the Launcher: a shared background, cards and orange accent, in both the light and dark look. Text is easier to read.

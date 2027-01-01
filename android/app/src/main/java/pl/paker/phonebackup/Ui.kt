@@ -18,7 +18,9 @@ object Ui {
     var OFF = 0; private set
     var OFF_TEXT = 0; private set
     var FIELD = 0; private set
-    val ACCENT = 0xFFE8751A.toInt()
+    val ACCENT = 0xFFF97316.toInt()
+    /** Napis w kolorze wyróżnienia: czytelny na jasnym i ciemnym tle. */
+    var ACCT = 0; private set
 
     init { apply(false) }
 
@@ -26,8 +28,8 @@ object Ui {
     fun apply(night: Boolean) {
         dark = night
         fun c(light: Long, dark: Long) = (if (night) dark else light).toInt()
-        BG = c(0xFFF3F5F9, 0xFF0D1526); CARD = c(0xFFFFFFFF, 0xFF13203A); INK = c(0xFF1A2233, 0xFFE7ECF6); MUTED = c(0xFF5D6B82, 0xFF9AA7C0)
-        LINE = c(0xFFD5DAE3, 0xFF2A3550); OFF = c(0xFFE1E5EC, 0xFF222D45); OFF_TEXT = c(0xFF6B7588, 0xFF8290AB); FIELD = c(0xFFF3F5F9, 0xFF1A2742)
+        BG = c(0xFFF6F7FA, 0xFF0B101B); CARD = c(0xFFFFFFFF, 0xFF141B2A); INK = c(0xFF101828, 0xFFF3F6FB); MUTED = c(0xFF4B5870, 0xFFB3BFD3)
+        ACCT = c(0xFF9A3412, 0xFFFDBA74); LINE = c(0xFFE1E6EE, 0xFF263147); OFF = c(0xFFE1E6EE, 0xFF263147); OFF_TEXT = c(0xFF5D6B82, 0xFF8B97AD); FIELD = c(0xFFEEF1F7, 0xFF1F283A)
     }
 
     fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
@@ -53,7 +55,7 @@ object Ui {
         b.setTextColor(
             ColorStateList(
                 arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
-                intArrayOf(OFF_TEXT, if (primary) 0xFFFFFFFF.toInt() else INK)
+                intArrayOf(OFF_TEXT, if (primary) 0xFF101828.toInt() else INK)
             )
         )
     }

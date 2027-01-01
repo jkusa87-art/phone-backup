@@ -31,7 +31,7 @@ let listing = null;
 const phones = () => listing || (listing = (async () => { const out = []; await run(['lista'], (c) => { if (c[0] === 'telefon') out.push({ id: c[1], name: c[2], maker: c[3], model: c[4], roots: +c[5] }); }); return out.filter(K.isPhone).map((d) => Object.assign(d, { title: K.title(d), apple: K.isApple(d) })); })().finally(() => { listing = null; }));
 
 function createWindow() {
-  win = new BrowserWindow({ width: 1180, height: 820, minWidth: 720, minHeight: 560, backgroundColor: '#0f1420', icon: path.join(__dirname, 'icon.png'), title: 'Phone Backup by Paker', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  win = new BrowserWindow({ width: 1180, height: 820, minWidth: 720, minHeight: 560, backgroundColor: '#0b101b', icon: path.join(__dirname, 'icon.png'), title: 'Phone Backup by Paker', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   win.loadURL(ORIGIN + '/start.html');
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url).catch(() => {}); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN + '/')) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url).catch(() => {}); } });

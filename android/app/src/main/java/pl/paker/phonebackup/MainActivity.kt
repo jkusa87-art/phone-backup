@@ -247,7 +247,7 @@ class MainActivity : Activity() {
         val rg = RadioGroup(this).apply { addView(rbDownloads); addView(rbFolder); addView(rbGoogle) }
         tvDest = muted("")
         btnBackup = button(tr("Zrób kopię zapasową", "Back up now"), true) { onBackupClick() }
-        tvStatus = text("", 14f, true, Ui.ACCENT)
+        tvStatus = text("", 14f, true, Ui.ACCT)
         rbFolder.setOnCheckedChangeListener { _, _ -> updateDest() }
         rbGoogle.setOnCheckedChangeListener { _, _ -> updateDest() }
         updateDest()
